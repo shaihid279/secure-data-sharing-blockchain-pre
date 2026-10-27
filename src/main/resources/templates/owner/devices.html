@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('IoT Devices')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('devices')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('IoT Devices', 'Real devices send readings that are encrypted for you automatically')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="card key-box mb-grid" th:if="${newKey}">
+            <h2>Copy your device API key now</h2>
+            <p class="muted small">This key is shown only once. Only its hash is stored, so it cannot be displayed again.</p>
+            <div class="key mono" th:text="${newKey}">sds_xxxxxxxx</div>
+        </div>
+
+        <div class="grid grid-2 mb-grid">
+            <div class="card">
+                <h2>Register a device</h2>
+                <form th:action="@{/owner/devices}" method="post">
+                    <div class="field"><label for="name">Device name</label><input type="text" id="name" name="name" maxlength="100" placeholder="Greenhouse sensor 1" required></div>
+                    <div class="field">
+                        <label for="sensorType">Sensor type</label>
+                        <select id="sensorType" name="sensorType"><option th:each="s : ${sensorTypes}" th:value="${s.key}" th:text="${s.value}">Sensor</option></select>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Register device</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>How a device sends data</h2>
+                <p class="muted small">The device needs only its API key. It never holds a secret key, because encryption uses your public key. Every <strong th:text="${batchSize}">20</strong> readings are written to one encrypted file.</p>
+                <pre class="code"><code>curl -X POST http://localhost:8080/api/iot/readings \
+  -H "X-Device-Key: YOUR_DEVICE_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"value": 24.5, "unit": "C"}'</code></pre>
+                <p class="muted small">A ready-to-use ESP32 sketch is included in <code>docs/esp32_sender.ino</code>.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>My devices</h2>
+            <div class="table-wrap">
+                <table th:if="${!devices.isEmpty()}">
+                    <thead><tr><th>Device</th><th>Type</th><th>Last seen</th><th>Readings</th><th>Buffered</th><th>Files</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${devices}">
+                        <td><strong th:text="${d.name}">name</strong><div class="muted small mono" th:text="'DEV-' + ${d.id}">DEV-1</div></td>
+                        <td><span class="badge badge-info" th:text="${d.sensorType}">type</span></td>
+                        <td class="nowrap small" th:text="${d.lastSeenAt != null} ? ${#temporals.format(d.lastSeenAt, 'dd MMM yyyy, HH:mm:ss')} : 'Never'">Never</td>
+                        <td th:text="${d.readingsCount}">0</td>
+                        <td th:text="${buffered[d.id]} + ' / ' + ${batchSize}">0 / 20</td>
+                        <td th:text="${d.filesCreated}">0</td>
+                        <td class="right nowrap">
+                            <div class="actions">
+                                <form class="inline" th:action="@{/owner/devices/{id}/flush(id=${d.id})}" method="post"><button class="btn btn-sm" type="submit">Encrypt now</button></form>
+                                <form class="inline" th:action="@{/owner/devices/{id}/delete(id=${d.id})}" method="post" data-confirm="Delete this device and its API key? Stored files are kept."><button class="btn btn-sm btn-danger btn-icon" type="submit" title="Delete device"><svg class="ico"><use href="#i-trash"/></svg></button></form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${devices.isEmpty()}">No devices registered yet.</div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

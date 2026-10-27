@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Benchmark')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('benchmark')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Performance Benchmark', 'Measured cost of the cryptography used by SecureShare')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="card mb-grid">
+            <div class="card-title">
+                <div>
+                    <h2>Run a live benchmark</h2>
+                    <p class="muted small">Encrypts and decrypts random files of 1, 5, 10 and 25 MB with AES-256-GCM, times every proxy re-encryption operation, and measures proof-of-work mining at five difficulties. It takes a few seconds.</p>
+                </div>
+                <form th:action="@{/admin/benchmark}" method="post"><button class="btn btn-primary" type="submit">Run benchmark</button></form>
+            </div>
+            <p class="muted small" th:if="${report != null}" th:text="'Completed in ' + ${report.totalMillis()} + ' ms on this machine.'">Completed</p>
+        </div>
+
+        <div th:if="${report != null}">
+            <div class="grid grid-2 mb-grid">
+                <div class="card">
+                    <h2>File encryption and decryption time</h2>
+                    <p class="muted small">AES-256-GCM, milliseconds. Time grows linearly with file size.</p>
+                    <div class="chart" data-chart="bar" data-title="AES-GCM time" data-unit="ms" data-decimals="1" data-series="Encrypt|Decrypt"
+                         th:attr="data-labels=${report.sizeLabels()},data-values=${report.sizeValues()}"></div>
+                </div>
+                <div class="card">
+                    <h2>Proxy re-encryption operations</h2>
+                    <p class="muted small">Average of 5 runs, milliseconds. Independent of file size.</p>
+                    <div class="chart" data-chart="hbar" data-title="PRE operations" data-decimals="2"
+                         th:attr="data-labels=${report.operationLabels()},data-values=${report.operationValues()}"></div>
+                </div>
+            </div>
+
+            <div class="card mb-grid">
+                <h2>Blockchain proof-of-work</h2>
+                <p class="muted small">Time to mine one block, milliseconds (one run per difficulty, so the result varies). Each extra zero multiplies the expected work by 16.</p>
+                <div class="chart" data-chart="bar" data-title="Mining time" data-unit="ms" data-decimals="1"
+                     th:attr="data-labels=${report.miningLabels()},data-values=${report.miningValues()}"></div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card">
+                    <h2>File size results</h2>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Size</th><th>Encrypt (ms)</th><th>Decrypt (ms)</th></tr></thead>
+                        <tbody><tr th:each="s : ${report.sizes()}"><td th:text="${s.megabytes()} + ' MB'">1 MB</td><td th:text="${#numbers.formatDecimal(s.encryptMs(), 1, 2)}">0</td><td th:text="${#numbers.formatDecimal(s.decryptMs(), 1, 2)}">0</td></tr></tbody>
+                    </table></div>
+                </div>
+                <div class="card">
+                    <h2>Proof-of-work results</h2>
+                    <div class="table-wrap"><table>
+                        <thead><tr><th>Difficulty</th><th>Hash attempts</th><th>Time (ms)</th></tr></thead>
+                        <tbody><tr th:each="m : ${report.mining()}"><td th:text="${m.difficulty()}">1</td><td th:text="${m.attempts()}">0</td><td th:text="${#numbers.formatDecimal(m.millis(), 1, 2)}">0</td></tr></tbody>
+                    </table></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/charts.js}"></script>
+</body>
+</html>

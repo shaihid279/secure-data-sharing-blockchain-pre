@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Blockchain Explorer')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('blockchain')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Blockchain Explorer', 'Proof-of-work ledger with Merkle roots, verified on every load')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="card chain-banner mb-grid">
+            <span class="dot" th:classappend="${status.valid()} ? 'dot-ok' : 'dot-bad'"></span>
+            <div><strong th:text="${status.valid()} ? 'Chain valid' : 'Chain INVALID'">Status</strong><div class="muted small" th:text="${status.message()}">message</div></div>
+            <a class="btn btn-sm" th:href="@{/admin/blockchain}">Verify again</a>
+        </div>
+        <div class="card block-card" th:each="b : ${blocks}">
+            <div class="block-head">
+                <h3 th:text="'Block #' + ${b.block().blockIndex}">Block</h3>
+                <span class="muted small" th:text="${@fmt.time(b.block().timestampMillis)}">time</span>
+            </div>
+            <dl class="kv">
+                <dt>Hash</dt><dd class="mono hash" th:text="${b.block().hash}">hash</dd>
+                <dt>Previous hash</dt><dd class="mono hash" th:text="${b.block().previousHash}">prev</dd>
+                <dt>Merkle root</dt><dd class="mono hash" th:text="${b.block().merkleRoot}">root</dd>
+                <dt>Nonce / difficulty</dt><dd th:text="${b.block().nonce} + ' / ' + ${b.block().difficulty}">0 / 3</dd>
+                <dt>Transactions</dt>
+                <dd>
+                    <div th:each="t : ${b.transactions()}"><span class="badge" th:classappend="'tx-' + ${t.type.name()}" th:text="${t.type.label}">type</span> <span class="small" th:text="${t.actorEmail} + ' : ' + ${t.details}">details</span></div>
+                    <span class="muted small" th:if="${b.transactions().isEmpty()}">Genesis block (no transactions)</span>
+                </dd>
+            </dl>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

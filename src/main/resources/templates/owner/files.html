@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('My Files')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('files')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('My Files', 'Every file is encrypted before it is stored')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="grid grid-2 mb-grid">
+            <div class="card">
+                <h2>Upload a file</h2>
+                <p class="muted small">Allowed: csv, json, txt, xml, log, pdf, png, jpg, xlsx, docx. Maximum 25 MB.</p>
+                <form th:action="@{/owner/files/upload}" method="post" enctype="multipart/form-data">
+                    <div class="field">
+                        <label for="file">File</label>
+                        <div class="file-drop"><input type="file" id="file" name="file" required data-file-label="fileLabel"><span class="muted small" id="fileLabel">No file chosen</span></div>
+                    </div>
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <select id="category" name="category"><option th:each="c : ${categories}" th:value="${c}" th:text="${c}">Category</option></select>
+                    </div>
+                    <div class="field">
+                        <label for="description">Description (optional)</label>
+                        <input type="text" id="description" name="description" maxlength="250">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Encrypt &amp; upload</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Simulate IoT sensor data</h2>
+                <p class="muted small">Generates realistic sensor readings (CSV), then encrypts and stores them exactly like an upload.</p>
+                <form th:action="@{/owner/files/simulate}" method="post">
+                    <div class="field">
+                        <label for="sensorType">Sensor type</label>
+                        <select id="sensorType" name="sensorType"><option th:each="s : ${sensorTypes}" th:value="${s.key}" th:text="${s.value}">Sensor</option></select>
+                    </div>
+                    <div class="field">
+                        <label for="rows">Number of readings</label>
+                        <input type="number" id="rows" name="rows" value="200" min="10" max="5000">
+                        <div class="help">Between 10 and 5000 readings, one per minute.</div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Generate, encrypt &amp; store</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <h2>Encrypted files</h2>
+                <form class="search" th:action="@{/owner/files}" method="get"><input type="text" name="q" th:value="${q}" placeholder="Search by name, category or description"><button class="btn btn-sm" type="submit">Search</button><a class="btn btn-sm" th:if="${!q.isEmpty()}" th:href="@{/owner/files}">Clear</a></form>
+            </div>
+            <div class="table-wrap">
+                <table th:if="${!files.isEmpty()}">
+                    <thead><tr><th>File</th><th>Category</th><th>Size</th><th>Ciphertext SHA-256</th><th>Uploaded</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="f : ${files}">
+                        <td><strong th:text="${f.originalName}">file.csv</strong><div class="muted small" th:if="${f.description}" th:text="${f.description}">desc</div></td>
+                        <td><span class="badge badge-info" th:text="${f.category}">Category</span></td>
+                        <td class="nowrap" th:text="${@fmt.size(f.sizeBytes)}">1 KB</td>
+                        <td class="mono" th:text="${@fmt.shortHash(f.cipherSha256)}">hash</td>
+                        <td class="nowrap small" th:text="${#temporals.format(f.uploadedAt, 'dd MMM yyyy, HH:mm')}">date</td>
+                        <td class="right nowrap"><div class="actions"><a class="btn btn-sm" th:href="@{/owner/files/{id}(id=${f.id})}">Manage</a><a class="btn btn-sm" th:href="@{/files/{id}/download(id=${f.id})}">Download</a>
+                            <form class="inline" th:action="@{/owner/files/{id}/delete(id=${f.id})}" method="post" data-confirm="Delete this file permanently? The encrypted copy and all re-encryption keys will be removed."><button class="btn btn-sm btn-danger btn-icon" type="submit" title="Delete file"><svg class="ico"><use href="#i-trash"/></svg></button></form></div></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${files.isEmpty()}">No files found.</div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

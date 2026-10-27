@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('profile')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('My Profile', 'Your account, photo, password and encryption identity')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="grid grid-2 mb-grid">
+            <div class="card">
+                <h2>Profile photo</h2>
+                <div class="photo-row">
+                    <div class="avatar avatar-lg"><span th:text="${account.fullName.substring(0, 1).toUpperCase()}">A</span><img class="avatar-img" th:src="@{/profile/photo/{id}(id=${account.id})}" alt="Profile photo"></div>
+                    <div>
+                        <p class="muted small">JPG, PNG, GIF or BMP up to 5 MB. The image is cropped to a square and re-encoded for safety.</p>
+                    </div>
+                </div>
+                <form th:action="@{/profile/photo}" method="post" enctype="multipart/form-data">
+                    <div class="field">
+                        <div class="file-drop"><input type="file" name="photo" accept="image/png,image/jpeg,image/gif,image/bmp" required data-file-label="photoLabel"><span class="muted small" id="photoLabel">No file chosen</span></div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-primary" type="submit">Upload photo</button>
+                    </div>
+                </form>
+                <form class="mt" th:if="${hasPhoto}" th:action="@{/profile/photo/delete}" method="post" data-confirm="Remove your profile photo?">
+                    <button class="btn btn-sm btn-danger" type="submit">Remove photo</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Account details</h2>
+                <form th:action="@{/profile/details}" method="post">
+                    <div class="field"><label for="fullName">Full name</label><input type="text" id="fullName" name="fullName" th:value="${account.fullName}" maxlength="100" required></div>
+                    <div class="field"><label for="organization">Organization</label><input type="text" id="organization" name="organization" th:value="${account.organization}" maxlength="120"></div>
+                    <div class="field"><label>E-mail address</label><input type="text" th:value="${account.email}" disabled></div>
+                    <button class="btn btn-primary" type="submit">Save changes</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h2>Change password</h2>
+                <p class="muted small">Your private key is protected by your password. Changing it re-protects the same key, so your existing files and shares keep working.</p>
+                <form th:action="@{/profile/password}" method="post" autocomplete="off">
+                    <div class="field"><label for="currentPassword">Current password</label><input type="password" id="currentPassword" name="currentPassword" required></div>
+                    <div class="field"><label for="newPassword">New password</label><input type="password" id="newPassword" name="newPassword" maxlength="64" required><div class="help">10-64 characters with upper-case, lower-case, a digit and a symbol.</div></div>
+                    <div class="field"><label for="confirmPassword">Confirm new password</label><input type="password" id="confirmPassword" name="confirmPassword" maxlength="64" required></div>
+                    <button class="btn btn-primary" type="submit">Change password</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Encryption identity</h2>
+                <dl class="kv">
+                    <dt>Role</dt><dd th:text="${account.role.label}">Role</dd>
+                    <dt>Member since</dt><dd th:text="${#temporals.format(account.createdAt, 'dd MMM yyyy')}">date</dd>
+                    <dt>Key fingerprint</dt><dd class="mono" th:text="${@fmt.fingerprint(account.publicKeyHex)}">FINGERPRINT</dd>
+                    <dt>Public key</dt><dd class="mono hash" th:text="${@fmt.shortHash(account.publicKeyHex)}">key</dd>
+                    <dt>Private key</dt><dd>Encrypted with your password (PBKDF2 + AES-256-GCM). It is never stored in usable form.</dd>
+                </dl>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

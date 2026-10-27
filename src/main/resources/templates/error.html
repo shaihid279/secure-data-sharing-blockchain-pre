@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div class="auth-wrap">
+    <div class="card error-box">
+        <div class="error-code" th:text="${status}">500</div>
+        <h2 th:text="${error}">Error</h2>
+        <p class="muted" th:text="${message}">Something went wrong.</p>
+        <div class="actions center-actions">
+            <a class="btn btn-primary" th:href="@{/dashboard}">Back to dashboard</a>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

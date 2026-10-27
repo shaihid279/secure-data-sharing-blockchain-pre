@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Data Owner Dashboard', 'Your encrypted files and sharing activity')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="grid grid-4 mb-grid">
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-folder"/></svg></div><div><div class="value" th:text="${fileCount}">0</div><div class="label">Encrypted files</div></div></div>
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-users"/></svg></div><div><div class="value" th:text="${activeShares}">0</div><div class="label">Active shares</div></div></div>
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-inbox"/></svg></div><div><div class="value" th:text="${pendingCount}">0</div><div class="label">Pending requests</div></div></div>
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-lock"/></svg></div><div><div class="value" th:text="${@fmt.size(storageBytes)}">0 B</div><div class="label">Plaintext protected</div></div></div>
+        </div>
+
+        <div class="grid grid-2 mb-grid">
+            <div class="card">
+                <h2>Activity in the last 7 days</h2>
+                <div class="chart" data-chart="line" data-title="Activity" th:attr="data-labels=${activity.labelsJoined()},data-values=${activity.valuesJoined()}"></div>
+            </div>
+            <div class="card">
+                <h2>My files by category</h2>
+                <div class="chart" data-chart="donut" data-title="Files by category" th:attr="data-labels=${categories.labelsJoined()},data-values=${categories.valuesJoined()}"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <h2>Recent blockchain activity</h2>
+                <div class="actions"><a class="btn btn-primary btn-sm" th:href="@{/owner/files}">Upload / simulate data</a><a class="btn btn-sm" th:href="@{/ledger}">Full ledger</a></div>
+            </div>
+            <div th:replace="~{fragments/tables :: txTable(${recent})}"></div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/charts.js}"></script>
+</body>
+</html>

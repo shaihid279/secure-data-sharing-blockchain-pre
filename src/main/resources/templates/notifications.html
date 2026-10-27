@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('notifications')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Notifications', 'Requests, approvals, revocations and expiries')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="card">
+            <div class="notice" th:each="n : ${items}" th:classappend="${!n.seen} ? 'unread'">
+                <div>
+                    <a th:if="${n.link != null}" th:href="@{${n.link}}" th:text="${n.message}">message</a>
+                    <span th:if="${n.link == null}" th:text="${n.message}">message</span>
+                    <div class="muted small" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}">time</div>
+                </div>
+                <span class="badge badge-info" th:if="${!n.seen}">New</span>
+            </div>
+            <div class="empty" th:if="${items.isEmpty()}">You have no notifications.</div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

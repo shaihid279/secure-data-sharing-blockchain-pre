@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Secure Data Sharing')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="public-nav">
+    <a class="brand" th:href="@{/}"><img th:src="@{/img/logo.svg}" alt=""><span>Secure<b>Share</b></span></a>
+    <div class="actions">
+        <button type="button" class="btn btn-icon" data-theme-toggle title="Toggle theme"><svg class="ico"><use href="#i-moon"/></svg></button>
+        <a class="btn" th:href="@{/login}">Sign in</a>
+        <a class="btn btn-primary" th:href="@{/register}">Create account</a>
+    </div>
+</div>
+
+<section class="hero">
+    <div>
+        <h1>Share IoT data <span>securely</span>, without ever sharing your key.</h1>
+        <p class="lead">SecureShare encrypts every file before it is stored, controls access through a tamper-evident blockchain ledger, and uses Proxy Re-Encryption so that a Data Owner can delegate access without exposing a secret key.</p>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/register}">Get started</a>
+            <a class="btn" th:href="@{/login}">Sign in</a>
+        </div>
+    </div>
+    <div class="hero-art"><div class="orb"><div><img th:src="@{/img/logo.svg}" alt="SecureShare"></div></div></div>
+</section>
+
+<section class="section">
+    <h2>Security by design</h2>
+    <div class="grid grid-3">
+        <div class="card feature"><div class="badge-ico"><svg class="ico"><use href="#i-lock"/></svg></div><h3>Encrypt before storage</h3><p class="muted">Files are encrypted with AES-256-GCM. The server only ever stores ciphertext, and every file has its own key.</p></div>
+        <div class="card feature"><div class="badge-ico"><svg class="ico"><use href="#i-link"/></svg></div><h3>Blockchain access control</h3><p class="muted">Registrations, grants, revocations and downloads are mined into a proof-of-work chain. Any tampering is detected.</p></div>
+        <div class="card feature"><div class="badge-ico"><svg class="ico"><use href="#i-shield"/></svg></div><h3>Proxy Re-Encryption</h3><p class="muted">The proxy transforms ciphertext for an authorized recipient and never sees the owner's secret key or any file key.</p></div>
+    </div>
+</section>
+
+<section class="section">
+    <h2>How it works</h2>
+    <div class="steps">
+        <div class="card step"><h3>Encrypt &amp; upload</h3><p class="muted small">The Data Owner uploads or simulates IoT data. It is encrypted and its hash is recorded on the blockchain.</p></div>
+        <div class="card step"><h3>Request access</h3><p class="muted small">An Authorized User finds the file in the catalog and sends an access request.</p></div>
+        <div class="card step"><h3>Issue re-encryption key</h3><p class="muted small">The owner approves. A re-encryption key is created from the recipient's public key and the grant is mined on-chain.</p></div>
+        <div class="card step"><h3>Download &amp; decrypt</h3><p class="muted small">The ledger is checked, the proxy re-encrypts, and the recipient decrypts with his own private key.</p></div>
+    </div>
+</section>
+
+<div class="footer">Final Year Project, B.E. Computer Engineering. Dr. Vithalrao Vikhe Patil College of Engineering, Ahilyanagar.</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

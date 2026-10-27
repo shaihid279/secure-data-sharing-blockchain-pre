@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Administration Dashboard', 'System analytics and blockchain health')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="card chain-banner mb-grid">
+            <span class="dot" th:classappend="${chainStatus.valid()} ? 'dot-ok' : 'dot-bad'"></span>
+            <div><strong th:text="${chainStatus.valid()} ? 'Blockchain integrity verified' : 'Blockchain integrity check FAILED'">Status</strong><div class="muted small" th:text="${chainStatus.message()}">message</div></div>
+            <a class="btn btn-sm" th:href="@{/admin/blockchain}">Open explorer</a>
+        </div>
+
+        <div class="grid grid-4 mb-grid">
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-users"/></svg></div><div><div class="value" th:text="${ownerCount}">0</div><div class="label">Data Owners</div></div></div>
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-users"/></svg></div><div><div class="value" th:text="${userCount}">0</div><div class="label">Authorized Users</div></div></div>
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-folder"/></svg></div><div><div class="value" th:text="${fileCount}">0</div><div class="label">Encrypted files (<span th:text="${@fmt.size(storageBytes)}">0 B</span>)</div></div></div>
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-link"/></svg></div><div><div class="value" th:text="${blockCount}">0</div><div class="label">Blocks &middot; <span th:text="${activeGrants}">0</span> active grants</div></div></div>
+        </div>
+
+        <div class="grid grid-2 mb-grid">
+            <div class="card">
+                <h2>Blockchain events in the last 7 days</h2>
+                <div class="chart" data-chart="line" data-title="Events per day" th:attr="data-labels=${eventsDaily.labelsJoined()},data-values=${eventsDaily.valuesJoined()}"></div>
+            </div>
+            <div class="card">
+                <h2>Users by role</h2>
+                <div class="chart" data-chart="donut" data-title="Users by role" th:attr="data-labels=${usersByRole.labelsJoined()},data-values=${usersByRole.valuesJoined()}"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <h2>Events by type</h2>
+                <div class="chart" data-chart="hbar" data-title="Events by type" th:attr="data-labels=${eventsByType.labelsJoined()},data-values=${eventsByType.valuesJoined()}"></div>
+            </div>
+            <div class="card">
+                <h2>Files by category</h2>
+                <div class="chart" data-chart="bar" data-title="Files by category" th:attr="data-labels=${filesByCategory.labelsJoined()},data-values=${filesByCategory.valuesJoined()}"></div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/charts.js}"></script>
+</body>
+</html>
