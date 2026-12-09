@@ -15,7 +15,16 @@
                 <div class="photo-row">
                     <div class="avatar avatar-lg"><span th:text="${account.fullName.substring(0, 1).toUpperCase()}">A</span><img class="avatar-img" th:src="@{/profile/photo/{id}(id=${account.id})}" alt="Profile photo"></div>
                     <div>
-                        <p class="muted small">JPG, PNG, GIF or BMP up to 5 MB. The image is cropped to a square and re-encoded for safety.</p>
+                        <div class="profile-name"><h3 th:text="${account.fullName}">Name</h3><th:block th:replace="~{fragments/layout :: tick(${account})}"></th:block></div>
+                        <div class="muted small" th:text="${account.role.label}">Role</div>
+                        <p class="muted small mt">JPG, PNG, GIF or BMP up to 5 MB. The image is cropped to a square and re-encoded for safety.</p>
+                    </div>
+                </div>
+                <div class="verified-line" th:if="${account.verified}">
+                    <th:block th:replace="~{fragments/layout :: tick(${account})}"></th:block>
+                    <div>
+                        <strong th:text="${account.verifiedType} + ' verified'">Government verified</strong>
+                        <div class="muted small" th:text="${account.verifiedOrganization}">Organization</div>
                     </div>
                 </div>
                 <form th:action="@{/profile/photo}" method="post" enctype="multipart/form-data">
@@ -39,6 +48,21 @@
                     <div class="field"><label>E-mail address</label><input type="text" th:value="${account.email}" disabled></div>
                     <button class="btn btn-primary" type="submit">Save changes</button>
                 </form>
+            </div>
+        </div>
+
+        <div class="card mb-grid" sec:authorize="!hasRole('ADMIN')">
+            <h2>Blue tick verification</h2>
+            <div th:if="${account.verified}">
+                <p>Your account is verified as <strong th:text="${account.verifiedType}">Government</strong> (<span th:text="${account.verifiedOrganization}">Organization</span>) since <span th:text="${#temporals.format(account.verifiedAt, 'dd MMM yyyy')}">date</span>. The blue tick is shown next to your name for every user.</p>
+            </div>
+            <div th:if="${!account.verified and verificationPending}">
+                <p class="muted">Your verification request is waiting for review by the administrator.</p>
+                <a class="btn btn-sm" th:href="@{/verification}">View status</a>
+            </div>
+            <div th:if="${!account.verified and !verificationPending}">
+                <p class="muted">Government bodies and large organizations can get a blue tick next to their name. Other users then know that your organization was checked by the administrator.</p>
+                <a class="btn btn-primary btn-sm" th:href="@{/verification}">Get verified</a>
             </div>
         </div>
 

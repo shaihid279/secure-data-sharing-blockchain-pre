@@ -17,10 +17,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
-import java.util.TreeSet;
 
 @Controller
 @RequestMapping("/owner")
@@ -65,16 +66,29 @@ public class OwnerController {
 
     @GetMapping("/files")
     public String fileList(@AuthenticationPrincipal AppUserDetails principal,
-                           @RequestParam(required = false) String q, Model model) {
+                           @RequestParam(required = false) String q,
+                           @RequestParam(required = false) String section, Model model) {
         User me = users.requireActive(principal.getId());
+        List<StoredFile> mine = files.ownedBy(me);
         String needle = q == null ? "" : q.trim().toLowerCase();
+        DataCategory selected = DataCategory.parseOrNull(section);
+
         model.addAttribute("q", q == null ? "" : q.trim());
-        model.addAttribute("files", files.ownedBy(me).stream()
+        model.addAttribute("section", selected == null ? "" : selected.name());
+        model.addAttribute("files", mine.stream()
+                .filter(f -> selected == null || f.getCategoryEnum() == selected)
                 .filter(f -> needle.isEmpty() || f.getOriginalName().toLowerCase().contains(needle)
-                        || f.getCategory().toLowerCase().contains(needle)
+                        || f.getCategoryLabel().toLowerCase().contains(needle)
                         || (f.getDescription() != null && f.getDescription().toLowerCase().contains(needle)))
                 .toList());
-        model.addAttribute("categories", new TreeSet<>(FileService.categories()));
+        model.addAttribute("sections", files.sections(mine));
+        model.addAttribute("totalFiles", mine.size());
+
+        Map<DataCategory.Group, List<DataCategory>> groups = new LinkedHashMap<>();
+        for (DataCategory category : DataCategory.values()) {
+            groups.computeIfAbsent(category.getGroup(), g -> new ArrayList<>()).add(category);
+        }
+        model.addAttribute("groups", groups);
         model.addAttribute("sensorTypes", new TreeMap<>(IotSimulatorService.sensorTypes()));
         return "owner/files";
     }
@@ -87,10 +101,11 @@ public class OwnerController {
                          RedirectAttributes redirect) {
         User me = users.requireActive(principal.getId());
         try {
-            StoredFile saved = files.encryptAndStore(me, upload.getOriginalFilename(), upload.getBytes(), category, description);
-            redirect.addFlashAttribute("flashSuccess", "'" + saved.getOriginalName()
-                    + "' was encrypted with AES-256-GCM and its hash was recorded on the blockchain.");
-        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
+            StoredFile saved = files.encryptAndStore(me, upload.getOriginalFilename(), upload::getInputStream,
+                    upload.getSize(), category, description);
+            redirect.addFlashAttribute("flashSuccess", "'" + saved.getOriginalName() + "' passed the content check for '"
+                    + saved.getCategoryLabel() + "', was encrypted with AES-256-GCM and its hash was recorded on the blockchain.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("flashError", e.getMessage());
         }
         return "redirect:/owner/files";
@@ -107,7 +122,8 @@ public class OwnerController {
             StoredFile saved = files.encryptAndStore(me, sim.name(), sim.data(), sim.category(),
                     "Simulated IoT readings (" + Math.max(10, Math.min(rows, 5000)) + " rows)");
             redirect.addFlashAttribute("flashSuccess", "Simulated IoT file '" + saved.getOriginalName()
-                    + "' was generated, encrypted and recorded on the blockchain.");
+                    + "' was generated and stored in '" + saved.getCategoryLabel()
+                    + "', encrypted and recorded on the blockchain.");
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("flashError", e.getMessage());
         }
@@ -120,7 +136,7 @@ public class OwnerController {
         StoredFile file = files.getOwned(id, me);
         model.addAttribute("file", file);
         model.addAttribute("grants", access.grantsOf(file));
-        model.addAttribute("recipients", users.recipients());
+        model.addAttribute("recipients", users.recipientsFor(me));
         model.addAttribute("events", txRepo.findByFileIdOrderByIdDesc(file.getId(), PageRequest.of(0, 10)));
         return "owner/file-detail";
     }

@@ -48,6 +48,32 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    /** True when an administrator has verified the user's organization (blue tick). */
+    @Column(nullable = false)
+    private boolean verified;
+
+    @Column(length = 150)
+    private String verifiedOrganization;
+
+    /** Short label such as "Government" or "Large company". */
+    @Column(length = 60)
+    private String verifiedType;
+
+    private LocalDateTime verifiedAt;
+
+    /** The company of a company head or employee. Null for individual accounts. */
+    @ManyToOne
+    @JoinColumn(name = "company_id")
+    private Company company;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 12)
+    private CompanyRole companyRole;
+
+    /** Department (section) of an employee, for example "Finance". */
+    @Column(length = 100)
+    private String department;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getFullName() { return fullName; }
@@ -72,4 +98,29 @@ public class User {
     public void setWrappedSecret(String wrappedSecret) { this.wrappedSecret = wrappedSecret; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public boolean isVerified() { return verified; }
+    public void setVerified(boolean verified) { this.verified = verified; }
+    public String getVerifiedOrganization() { return verifiedOrganization; }
+    public void setVerifiedOrganization(String verifiedOrganization) { this.verifiedOrganization = verifiedOrganization; }
+    public String getVerifiedType() { return verifiedType; }
+    public void setVerifiedType(String verifiedType) { this.verifiedType = verifiedType; }
+    public LocalDateTime getVerifiedAt() { return verifiedAt; }
+    public void setVerifiedAt(LocalDateTime verifiedAt) { this.verifiedAt = verifiedAt; }
+
+    public Company getCompany() { return company; }
+    public void setCompany(Company company) { this.company = company; }
+    public CompanyRole getCompanyRole() { return companyRole; }
+    public void setCompanyRole(CompanyRole companyRole) { this.companyRole = companyRole; }
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+
+    public boolean isCompanyMember() { return company != null && companyRole != null; }
+    public boolean isCompanyHead() { return isCompanyMember() && companyRole == CompanyRole.HEAD; }
+    public boolean isEmployee() { return isCompanyMember() && companyRole == CompanyRole.EMPLOYEE; }
+
+    /** Tooltip text of the blue tick. */
+    public String getVerifiedTitle() {
+        return "Verified " + (verifiedType == null ? "organization" : verifiedType.toLowerCase())
+                + (verifiedOrganization == null ? "" : ": " + verifiedOrganization);
+    }
 }

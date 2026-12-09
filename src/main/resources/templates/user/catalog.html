@@ -6,35 +6,54 @@
 <div class="app">
     <aside th:replace="~{fragments/layout :: sidebar('catalog')}"></aside>
     <main class="main">
-        <header th:replace="~{fragments/layout :: topbar('File Catalog', 'Only file names are visible. Content stays encrypted until the owner grants access')}"></header>
+        <header th:replace="~{fragments/layout :: topbar('File Catalog', 'Browse data by section. Content stays encrypted until the owner grants access')}"></header>
         <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="section-grid">
+            <a class="section-card" th:classappend="${section == ''} ? 'on'" th:href="@{/user/catalog(q=${q})}">
+                <strong>All sections</strong>
+                <span class="muted small" th:text="${totalFiles} + ' files'">0 files</span>
+            </a>
+            <a class="section-card" th:each="s : ${sections}" th:classappend="${section == s.category().name()} ? 'on'" th:href="@{/user/catalog(section=${s.category().name()},q=${q})}">
+                <strong th:text="${s.category().label}">Section</strong>
+                <span class="muted small" th:text="${s.fileCount()} + ' files, ' + ${s.ownerCount()} + ' owners'">0 files, 0 owners</span>
+            </a>
+        </div>
+
         <div class="card">
             <div class="card-title">
                 <h2>Available files</h2>
-                <form class="search" th:action="@{/user/catalog}" method="get"><input type="text" name="q" th:value="${q}" placeholder="Search by file, category or owner"><button class="btn btn-sm" type="submit">Search</button><a class="btn btn-sm" th:if="${!q.isEmpty()}" th:href="@{/user/catalog}">Clear</a></form>
+                <form class="search" th:action="@{/user/catalog}" method="get">
+                    <input type="hidden" name="section" th:value="${section}">
+                    <input type="text" name="q" th:value="${q}" placeholder="Search by file, section or owner"><button class="btn btn-sm" type="submit">Search</button><a class="btn btn-sm" th:if="${!q.isEmpty()}" th:href="@{/user/catalog(section=${section})}">Clear</a>
+                </form>
             </div>
             <div class="table-wrap">
                 <table th:if="${!items.isEmpty()}">
-                    <thead><tr><th>File</th><th>Owner</th><th>Category</th><th>Size</th><th>Status</th><th></th></tr></thead>
+                    <thead><tr><th>File</th><th>Owner</th><th>Section</th><th>Size</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                     <tr th:each="i : ${items}">
                         <td><strong th:text="${i.file().originalName}">file</strong><div class="muted small" th:if="${i.file().description}" th:text="${i.file().description}">desc</div></td>
-                        <td th:text="${i.file().owner.fullName}">owner</td>
-                        <td><span class="badge badge-info" th:text="${i.file().category}">cat</span></td>
+                        <td><span th:text="${i.file().owner.fullName}">owner</span><th:block th:replace="~{fragments/layout :: tick(${i.file().owner})}"></th:block><div class="muted small" th:if="${i.file().owner.organization}" th:text="${i.file().owner.organization}">org</div></td>
+                        <td><span class="badge badge-info" th:text="${i.file().categoryLabel}">section</span></td>
                         <td class="nowrap" th:text="${@fmt.size(i.file().sizeBytes)}">size</td>
                         <td>
                             <span class="badge badge-ok" th:if="${i.status() == 'GRANTED'}">Access granted</span>
+                            <span class="badge badge-danger" th:if="${i.status() == 'BLOCKED'}">Blocked by owner</span>
                             <span class="badge badge-warn" th:if="${i.status() == 'PENDING'}">Request pending</span>
                             <span class="badge badge-muted" th:if="${i.status() == 'NONE'}">No access</span>
                         </td>
                         <td class="right nowrap">
-                            <a class="btn btn-sm btn-primary" th:if="${i.status() == 'GRANTED'}" th:href="@{/files/{id}/download(id=${i.file().id})}">Download</a>
-                            <form class="inline" th:if="${i.status() == 'NONE'}" th:action="@{/user/files/{id}/request(id=${i.file().id})}" method="post"><button class="btn btn-sm" type="submit">Request access</button></form>
+                            <div class="actions">
+                                <a class="btn btn-sm btn-primary" th:if="${i.status() == 'GRANTED' and i.file().streamable}" th:href="@{/files/{id}/view(id=${i.file().id})}">Play</a>
+                                <a class="btn btn-sm" th:if="${i.status() == 'GRANTED'}" th:href="@{/files/{id}/download(id=${i.file().id})}">Download</a>
+                                <form class="inline" th:if="${i.status() == 'NONE'}" th:action="@{/user/files/{id}/request(id=${i.file().id})}" method="post"><button class="btn btn-sm" type="submit">Request access</button></form>
+                            </div>
                         </td>
                     </tr>
                     </tbody>
                 </table>
-                <div class="empty" th:if="${items.isEmpty()}">No files found.</div>
+                <div class="empty" th:if="${items.isEmpty()}">No files found in this section.</div>
             </div>
         </div>
     </main>

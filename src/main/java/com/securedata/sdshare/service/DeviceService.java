@@ -1,7 +1,9 @@
 package com.securedata.sdshare.service;
 
 import com.securedata.sdshare.crypto.HashUtil;
+import com.securedata.sdshare.model.AlertType;
 import com.securedata.sdshare.model.Device;
+import com.securedata.sdshare.model.Severity;
 import com.securedata.sdshare.model.StoredFile;
 import com.securedata.sdshare.model.TxType;
 import com.securedata.sdshare.model.User;
@@ -38,15 +40,17 @@ public class DeviceService {
     private final FileService fileService;
     private final BlockchainService chain;
     private final NotificationService notifications;
+    private final SecurityAlertService alerts;
     private final Map<Long, List<String>> buffers = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
 
     public DeviceService(DeviceRepository devices, FileService fileService, BlockchainService chain,
-                         NotificationService notifications) {
+                         NotificationService notifications, SecurityAlertService alerts) {
         this.devices = devices;
         this.fileService = fileService;
         this.chain = chain;
         this.notifications = notifications;
+        this.alerts = alerts;
     }
 
     /** The plain API key is returned exactly once. Only its SHA-256 hash is stored. */
@@ -76,10 +80,16 @@ public class DeviceService {
     /** Returns the number of readings now waiting in the buffer (0 when a batch was just encrypted and stored). */
     public int ingest(String apiKey, Double value, String unit) {
         if (apiKey == null || apiKey.isBlank()) {
+            alerts.record(null, AlertType.INVALID_DEVICE_KEY, Severity.WARNING, null, null,
+                    "A request to the device API was sent without an API key");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing device key.");
         }
-        Device device = devices.findByApiKeyHash(HashUtil.sha256Hex(apiKey.trim()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid device key."));
+        Device device = devices.findByApiKeyHash(HashUtil.sha256Hex(apiKey.trim())).orElse(null);
+        if (device == null) {
+            alerts.record(null, AlertType.INVALID_DEVICE_KEY, Severity.WARNING, null, null,
+                    "A request to the device API used an invalid API key");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid device key.");
+        }
         if (value == null || !Double.isFinite(value)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The reading must be a finite number.");
         }
@@ -162,4 +172,4 @@ public class DeviceService {
         buffers.remove(device.getId());
         devices.delete(device);
     }
-}
+} 

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Verification')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('verification')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Verification Requests', 'Review the documents and decide who receives the blue tick')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="card mb-grid">
+            <h2>Waiting for review</h2>
+            <div class="table-wrap">
+                <table th:if="${!pending.isEmpty()}">
+                    <thead><tr><th>Applicant</th><th>Organization</th><th>Type</th><th>Submitted</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${pending}">
+                        <td><strong th:text="${r.user.fullName}">name</strong><div class="muted small" th:text="${r.user.email}">mail</div></td>
+                        <td><span th:text="${r.organization}">org</span><div class="muted small" th:text="${r.designation}">designation</div></td>
+                        <td><span class="badge badge-info" th:text="${r.organizationType.badge}">type</span></td>
+                        <td class="nowrap small" th:text="${#temporals.format(r.submittedAt, 'dd MMM yyyy, HH:mm')}">date</td>
+                        <td class="right"><a class="btn btn-sm btn-primary" th:href="@{/admin/verification/{id}(id=${r.id})}">Review</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${pending.isEmpty()}">No requests are waiting.</div>
+            </div>
+        </div>
+
+        <div class="card mb-grid">
+            <h2>Verified users</h2>
+            <div class="table-wrap">
+                <table th:if="${!verified.isEmpty()}">
+                    <thead><tr><th>User</th><th>Verified as</th><th>Since</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${verified}">
+                        <td><strong th:text="${u.fullName}">name</strong><th:block th:replace="~{fragments/layout :: tick(${u})}"></th:block><div class="muted small" th:text="${u.email}">mail</div></td>
+                        <td><span th:text="${u.verifiedType}">type</span><div class="muted small" th:text="${u.verifiedOrganization}">org</div></td>
+                        <td class="nowrap small" th:text="${#temporals.format(u.verifiedAt, 'dd MMM yyyy')}">date</td>
+                        <td class="right">
+                            <form class="inline approve-form" th:action="@{/admin/verification/users/{id}/remove-tick(id=${u.id})}" method="post" data-confirm="Remove the blue tick of this user?">
+                                <input type="text" name="reason" class="reason-input" placeholder="Reason" maxlength="400" required>
+                                <button class="btn btn-sm btn-danger" type="submit">Remove tick</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${verified.isEmpty()}">Nobody is verified yet.</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recent decisions</h2>
+            <div class="table-wrap">
+                <table th:if="${!decisions.isEmpty()}">
+                    <thead><tr><th>Applicant</th><th>Organization</th><th>Decision</th><th>Reviewed</th><th>Note</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${decisions}">
+                        <td><strong th:text="${r.user.fullName}">name</strong><div class="muted small" th:text="${r.user.email}">mail</div></td>
+                        <td th:text="${r.organization}">org</td>
+                        <td><span class="badge" th:classappend="${r.status.name() == 'APPROVED'} ? 'badge-ok' : 'badge-danger'" th:text="${r.status.name() == 'APPROVED'} ? 'Approved' : 'Rejected'">Approved</span></td>
+                        <td class="nowrap small" th:text="${r.reviewedAt != null} ? ${#temporals.format(r.reviewedAt, 'dd MMM yyyy, HH:mm')} : '-'">date</td>
+                        <td><span class="truncate" th:text="${r.reviewNote} ?: '-'">note</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${decisions.isEmpty()}">No decisions yet.</div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

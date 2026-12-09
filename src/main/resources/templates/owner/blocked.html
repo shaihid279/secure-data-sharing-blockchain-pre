@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Blocked Users')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('blocked')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Blocked Users', 'Users who sent repeated access requests are blocked for you until you unblock them')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="card">
+            <p class="muted small">A user is blocked automatically when he sends a third access request to you without approval. Blocked users cannot request your data and cannot be given access until you unblock them.</p>
+            <div class="table-wrap">
+                <table th:if="${!blocked.isEmpty()}">
+                    <thead><tr><th>User</th><th>Organization</th><th>Reason</th><th>Blocked on</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${blocked}">
+                        <td><strong th:text="${b.blockedUser.fullName}">name</strong><div class="muted small" th:text="${b.blockedUser.email}">mail</div></td>
+                        <td th:text="${b.blockedUser.organization} ?: '-'">org</td>
+                        <td th:text="${b.reason}">reason</td>
+                        <td class="nowrap small" th:text="${#temporals.format(b.createdAt, 'dd MMM yyyy, HH:mm')}">date</td>
+                        <td class="right">
+                            <form class="inline" th:action="@{/owner/blocked/{id}/unblock(id=${b.blockedUser.id})}" method="post" data-confirm="Unblock this user? He will be able to send access requests again.">
+                                <button class="btn btn-sm btn-ok" type="submit">Unblock</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${blocked.isEmpty()}">You have not blocked anybody.</div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

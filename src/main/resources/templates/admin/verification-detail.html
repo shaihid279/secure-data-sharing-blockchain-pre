@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Review request')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('verification')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Review verification request', 'Open each document, check it carefully and then decide')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="grid grid-2 mb-grid">
+            <div class="card">
+                <h2>Applicant</h2>
+                <dl class="kv">
+                    <dt>Name</dt><dd th:text="${vr.user.fullName}">name</dd>
+                    <dt>E-mail</dt><dd th:text="${vr.user.email}">mail</dd>
+                    <dt>Account role</dt><dd th:text="${vr.user.role.label}">role</dd>
+                    <dt>Member since</dt><dd th:text="${#temporals.format(vr.user.createdAt, 'dd MMM yyyy')}">date</dd>
+                    <dt>Profile organization</dt><dd th:text="${vr.user.organization} ?: '-'">org</dd>
+                </dl>
+            </div>
+            <div class="card">
+                <h2>Request</h2>
+                <dl class="kv">
+                    <dt>Type</dt><dd th:text="${vr.organizationType.label}">type</dd>
+                    <dt>Organization</dt><dd th:text="${vr.organization}">org</dd>
+                    <dt>Designation</dt><dd th:text="${vr.designation}">designation</dd>
+                    <dt>Note</dt><dd th:text="${vr.note} ?: '-'">note</dd>
+                    <dt>Submitted</dt><dd th:text="${#temporals.format(vr.submittedAt, 'dd MMM yyyy, HH:mm')}">date</dd>
+                    <dt>Status</dt><dd><span class="badge" th:classappend="${vr.status.name() == 'PENDING'} ? 'badge-warn' : (${vr.status.name() == 'APPROVED'} ? 'badge-ok' : 'badge-danger')" th:text="${vr.status.name()}">PENDING</span></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-grid">
+            <h2>Documents</h2>
+            <p class="muted small">The documents are decrypted with your private key while they are sent to your browser. They are never stored in readable form.</p>
+            <div class="notice" th:each="d : ${documents}">
+                <div>
+                    <strong th:text="${d.originalName}">id-card.pdf</strong>
+                    <div class="muted small" th:text="${@fmt.size(d.sizeBytes)}">size</div>
+                    <img class="doc-preview" th:if="${d.image}" th:src="@{/admin/verification/documents/{id}(id=${d.id},inline=true)}" th:alt="${d.originalName}">
+                </div>
+                <a class="btn btn-sm" th:href="@{/admin/verification/documents/{id}(id=${d.id})}">Download &amp; decrypt</a>
+            </div>
+        </div>
+
+        <div class="grid grid-2" th:if="${vr.status.name() == 'PENDING'}">
+            <div class="card">
+                <h2>Approve</h2>
+                <form th:action="@{/admin/verification/{id}/approve(id=${vr.id})}" method="post" data-confirm="Grant the blue tick to this user?">
+                    <div class="field"><label for="note">Note (optional)</label><input type="text" id="note" name="note" maxlength="500"></div>
+                    <button class="btn btn-ok" type="submit">Approve and give blue tick</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>Reject</h2>
+                <form th:action="@{/admin/verification/{id}/reject(id=${vr.id})}" method="post" data-confirm="Reject this request?">
+                    <div class="field"><label for="reason">Reason (sent to the user)</label><input type="text" id="reason" name="reason" maxlength="500" required></div>
+                    <button class="btn btn-danger" type="submit">Reject request</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card" th:if="${vr.status.name() != 'PENDING'}">
+            <h2>Decision</h2>
+            <p><span th:text="${vr.status.name() == 'APPROVED'} ? 'Approved' : 'Rejected'">Approved</span> by <strong th:text="${vr.reviewedBy != null} ? ${vr.reviewedBy.fullName} : '-'">admin</strong>
+                on <span th:text="${vr.reviewedAt != null} ? ${#temporals.format(vr.reviewedAt, 'dd MMM yyyy, HH:mm')} : '-'">date</span></p>
+            <p class="muted" th:text="${vr.reviewNote} ?: ''">note</p>
+            <a class="btn btn-sm" th:href="@{/admin/verification}">Back to requests</a>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

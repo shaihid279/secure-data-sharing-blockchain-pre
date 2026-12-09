@@ -11,15 +11,21 @@
         <div class="card">
             <div class="table-wrap">
                 <table th:if="${!grants.isEmpty()}">
-                    <thead><tr><th>File</th><th>Owner</th><th>Size</th><th>Granted</th><th>Expires</th><th></th></tr></thead>
+                    <thead><tr><th>File</th><th>Section</th><th>Owner</th><th>Size</th><th>Granted</th><th>Expires</th><th></th></tr></thead>
                     <tbody>
                     <tr th:each="g : ${grants}">
                         <td><strong th:text="${g.file.originalName}">file</strong></td>
+                        <td><span class="badge badge-info" th:text="${g.file.categoryLabel}">section</span></td>
                         <td th:text="${g.file.owner.fullName}">owner</td>
                         <td class="nowrap" th:text="${@fmt.size(g.file.sizeBytes)}">size</td>
                         <td class="nowrap small" th:text="${#temporals.format(g.createdAt, 'dd MMM yyyy, HH:mm')}">date</td>
                         <td class="nowrap small" th:text="${g.expiresAt != null} ? ${#temporals.format(g.expiresAt, 'dd MMM yyyy, HH:mm')} : 'Never'">Never</td>
-                        <td class="right"><a class="btn btn-sm btn-primary" th:href="@{/files/{id}/download(id=${g.file.id})}">Download &amp; decrypt</a></td>
+                        <td class="right nowrap">
+                            <div class="actions">
+                                <a class="btn btn-sm btn-primary" th:if="${g.file.streamable}" th:href="@{/files/{id}/view(id=${g.file.id})}">Play</a>
+                                <a class="btn btn-sm" th:href="@{/files/{id}/download(id=${g.file.id})}">Download &amp; decrypt</a>
+                            </div>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

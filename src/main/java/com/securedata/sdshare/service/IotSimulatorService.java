@@ -13,6 +13,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @Service
 public class IotSimulatorService {
 
+    /** The category is the code of a {@link com.securedata.sdshare.model.DataCategory}. */
     public record SimulatedFile(String name, byte[] data, String category) {
     }
 
@@ -20,19 +21,22 @@ public class IotSimulatorService {
     }
 
     private static final Map<String, Sensor> SENSORS = Map.of(
-            "TEMPERATURE", new Sensor("temperature", "C", 18, 38, "IoT Sensor Data"),
-            "HUMIDITY", new Sensor("humidity", "%", 30, 90, "Environmental Data"),
-            "SOIL_MOISTURE", new Sensor("soil_moisture", "%", 10, 60, "Environmental Data"),
-            "SMART_METER", new Sensor("energy", "kWh", 0.1, 3.5, "Smart Meter Data"));
+            "TEMPERATURE", new Sensor("temperature", "C", 18, 38, "TEMPERATURE"),
+            "HUMIDITY", new Sensor("humidity", "%", 30, 90, "HUMIDITY"),
+            "SOIL_MOISTURE", new Sensor("soil_moisture", "%", 10, 60, "SOIL_MOISTURE"),
+            "SMART_METER", new Sensor("energy", "kWh", 0.1, 3.5, "ENERGY"),
+            "VEHICLE_SPEED", new Sensor("speed", "kmph", 20, 110, "VEHICLE_SPEED"),
+            "HEART_RATE", new Sensor("heart_rate", "bpm", 58, 110, "HEART_RATE"));
 
     public static Map<String, String> sensorTypes() {
         return Map.of("TEMPERATURE", "Temperature sensor", "HUMIDITY", "Humidity sensor",
-                "SOIL_MOISTURE", "Soil moisture sensor", "SMART_METER", "Smart energy meter");
+                "SOIL_MOISTURE", "Soil moisture sensor", "SMART_METER", "Smart energy meter",
+                "VEHICLE_SPEED", "Vehicle speed sensor", "HEART_RATE", "Heart rate monitor");
     }
 
     public static String categoryOf(String sensorType) {
         Sensor sensor = SENSORS.get(sensorType);
-        return sensor == null ? "IoT Sensor Data" : sensor.category();
+        return sensor == null ? "OTHER" : sensor.category();
     }
 
     public static String unitOf(String sensorType) {

@@ -1,6 +1,7 @@
 package com.securedata.sdshare.web;
 
 import com.securedata.sdshare.model.ChainTransaction;
+import com.securedata.sdshare.model.DataCategory;
 import com.securedata.sdshare.model.RequestStatus;
 import com.securedata.sdshare.model.StoredFile;
 import com.securedata.sdshare.model.User;
@@ -12,6 +13,7 @@ import com.securedata.sdshare.security.AppUserDetails;
 import com.securedata.sdshare.service.AccessService;
 import com.securedata.sdshare.service.AnalyticsService;
 import com.securedata.sdshare.service.FileService;
+import com.securedata.sdshare.service.RequesterBlockService;
 import com.securedata.sdshare.service.UserService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
@@ -32,7 +35,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/user")
 public class UserController {
 
-    /** One row of the file catalog: the file plus this user's access state (GRANTED, PENDING or NONE). */
+    /** One row of the file catalog: the file plus this user's state (GRANTED, BLOCKED, PENDING or NONE). */
     public record CatalogItem(StoredFile file, String status) {
     }
 
@@ -44,10 +47,12 @@ public class UserController {
     private final AccessRequestRepository requestRepo;
     private final ChainTransactionRepository txRepo;
     private final AnalyticsService analytics;
+    private final RequesterBlockService blocks;
 
     public UserController(UserService users, FileService files, AccessService access, StoredFileRepository fileRepo,
                           AccessGrantRepository grantRepo, AccessRequestRepository requestRepo,
-                          ChainTransactionRepository txRepo, AnalyticsService analytics) {
+                          ChainTransactionRepository txRepo, AnalyticsService analytics,
+                          RequesterBlockService blocks) {
         this.users = users;
         this.files = files;
         this.access = access;
@@ -56,6 +61,7 @@ public class UserController {
         this.requestRepo = requestRepo;
         this.txRepo = txRepo;
         this.analytics = analytics;
+        this.blocks = blocks;
     }
 
     @GetMapping("/dashboard")
@@ -72,25 +78,41 @@ public class UserController {
 
     @GetMapping("/catalog")
     public String catalog(@AuthenticationPrincipal AppUserDetails principal,
-                          @org.springframework.web.bind.annotation.RequestParam(required = false) String q, Model model) {
+                          @RequestParam(required = false) String q,
+                          @RequestParam(required = false) String section, Model model) {
         User me = users.requireActive(principal.getId());
         Set<Long> granted = access.activeGrantsFor(me).stream()
                 .map(g -> g.getFile().getId()).collect(Collectors.toSet());
         Set<Long> pending = access.pendingBy(me).stream()
                 .map(r -> r.getFile().getId()).collect(Collectors.toSet());
-        List<CatalogItem> items = new ArrayList<>();
+        Set<Long> blockedBy = blocks.ownersWhoBlocked(me);
+
+        List<StoredFile> others = files.all().stream()
+                .filter(f -> !f.getOwner().getId().equals(me.getId()) && !f.isUnlisted() && !f.getOwner().isEmployee())
+                .toList();
+        DataCategory selected = DataCategory.parseOrNull(section);
         String needle = q == null ? "" : q.trim().toLowerCase();
-        model.addAttribute("q", q == null ? "" : q.trim());
-        for (StoredFile f : files.all()) {
+
+        List<CatalogItem> items = new ArrayList<>();
+        for (StoredFile f : others) {
+            if (selected != null && f.getCategoryEnum() != selected) {
+                continue;
+            }
             if (!needle.isEmpty() && !f.getOriginalName().toLowerCase().contains(needle)
-                    && !f.getCategory().toLowerCase().contains(needle)
+                    && !f.getCategoryLabel().toLowerCase().contains(needle)
                     && !f.getOwner().getFullName().toLowerCase().contains(needle)) {
                 continue;
             }
-            String status = granted.contains(f.getId()) ? "GRANTED" : pending.contains(f.getId()) ? "PENDING" : "NONE";
+            String status = granted.contains(f.getId()) ? "GRANTED"
+                    : blockedBy.contains(f.getOwner().getId()) ? "BLOCKED"
+                    : pending.contains(f.getId()) ? "PENDING" : "NONE";
             items.add(new CatalogItem(f, status));
         }
         model.addAttribute("items", items);
+        model.addAttribute("sections", files.sections(others));
+        model.addAttribute("totalFiles", others.size());
+        model.addAttribute("section", selected == null ? "" : selected.name());
+        model.addAttribute("q", q == null ? "" : q.trim());
         return "user/catalog";
     }
 
@@ -99,8 +121,15 @@ public class UserController {
                                 RedirectAttributes redirect) {
         User me = users.requireActive(principal.getId());
         try {
-            access.requestAccess(me, id);
-            redirect.addFlashAttribute("flashSuccess", "Your access request was sent to the Data Owner and recorded on the blockchain.");
+            AccessService.RequestOutcome outcome = access.requestAccess(me, id);
+            if (outcome == AccessService.RequestOutcome.BLOCKED_NOW) {
+                redirect.addFlashAttribute("flashError", "This was your third request to this data owner without "
+                        + "approval, so you are now blocked by this owner. They must unblock you before you can "
+                        + "request their data again.");
+            } else {
+                redirect.addFlashAttribute("flashSuccess",
+                        "Your access request was sent to the Data Owner and recorded on the blockchain.");
+            }
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("flashError", e.getMessage());
         }

@@ -74,7 +74,7 @@ public class AnalyticsService {
     public Series filesByCategory(List<StoredFile> files) {
         Map<String, Long> counts = new TreeMap<>();
         for (StoredFile file : files) {
-            counts.merge(file.getCategory(), 1L, Long::sum);
+            counts.merge(file.getCategoryLabel(), 1L, Long::sum);
         }
         return new Series(new ArrayList<>(counts.keySet()), new ArrayList<>(counts.values()));
     }

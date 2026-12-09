@@ -8,6 +8,29 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // Click feedback: every button, menu item and avatar glows when pressed, solid buttons also show a ripple
+    document.addEventListener('pointerdown', function (event) {
+        var target = event.target.closest('.btn, .nav-link, .avatar');
+        if (!target) { return; }
+        target.classList.remove('fx-glow');
+        void target.offsetWidth; // restart the animation when clicked again quickly
+        target.classList.add('fx-glow');
+        target.addEventListener('animationend', function done(e) {
+            if (e.animationName === 'ripple') { return; }
+            target.classList.remove('fx-glow');
+            target.removeEventListener('animationend', done);
+        });
+        if (target.classList.contains('btn') && !target.classList.contains('bell')) {
+            var rect = target.getBoundingClientRect();
+            var ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            ripple.style.left = (event.clientX - rect.left) + 'px';
+            ripple.style.top = (event.clientY - rect.top) + 'px';
+            target.appendChild(ripple);
+            setTimeout(function () { ripple.remove(); }, 650);
+        }
+    });
+
     // Confirmation dialog for sensitive actions
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {

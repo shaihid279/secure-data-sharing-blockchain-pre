@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Security Alerts')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('security')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Security Alerts', 'Sign-in attempts, blocked requests and unauthorized access, with the source IP address')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="grid grid-3 mb-grid">
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-alert"/></svg></div><div><div class="value" th:text="${warnings}">0</div><div class="label">Warnings in the last 24 hours</div></div></div>
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-shield"/></svg></div><div><div class="value" th:text="${criticals}">0</div><div class="label">Critical events in the last 24 hours</div></div></div>
+            <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-link"/></svg></div><div><div class="value" th:text="${alerts.size()}">0</div><div class="label" th:text="${admin} ? 'Events shown (all users)' : 'Events shown (your account and data)'">Events shown</div></div></div>
+        </div>
+
+        <div class="card mb-grid" th:if="${!topIps.isEmpty()}">
+            <h2>Most active source IP addresses</h2>
+            <p class="muted small">IP addresses behind the most warnings and critical events. An address that you do not recognise and that appears often is a good candidate for further investigation.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>IP address</th><th>Events</th><th>Last event</th><th>Last seen</th></tr></thead>
+                    <tbody>
+                    <tr th:each="ip : ${topIps}">
+                        <td class="mono" th:text="${ip.ip()}">127.0.0.1</td>
+                        <td><strong th:text="${ip.events()}">3</strong></td>
+                        <td th:text="${ip.lastEvent()}">Failed sign-in</td>
+                        <td class="nowrap small" th:text="${#temporals.format(ip.lastSeen(), 'dd MMM yyyy, HH:mm:ss')}">date</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <h2>Event log</h2>
+                <div class="actions">
+                    <a class="btn btn-sm" th:classappend="${severity == ''} ? 'active-filter'" th:href="@{/security}">All</a>
+                    <a class="btn btn-sm" th:classappend="${severity == 'CRITICAL'} ? 'active-filter'" th:href="@{/security(severity='CRITICAL')}">Critical</a>
+                    <a class="btn btn-sm" th:classappend="${severity == 'WARNING'} ? 'active-filter'" th:href="@{/security(severity='WARNING')}">Warning</a>
+                    <a class="btn btn-sm" th:classappend="${severity == 'INFO'} ? 'active-filter'" th:href="@{/security(severity='INFO')}">Info</a>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table th:if="${!alerts.isEmpty()}">
+                    <thead><tr><th>Time</th><th>Level</th><th>Event</th><th>Account / e-mail</th><th>IP address</th><th>Device</th><th>Details</th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${alerts}">
+                        <td class="nowrap small" th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy, HH:mm:ss')}">time</td>
+                        <td><span class="badge" th:classappend="'sev-' + ${a.severity.name()}" th:text="${a.severity.label}">Warning</span></td>
+                        <td th:text="${a.type.label}">Failed sign-in</td>
+                        <td th:text="${a.subjectEmail} ?: '-'">mail</td>
+                        <td class="mono" th:text="${a.ipAddress}">127.0.0.1</td>
+                        <td><span class="small" th:text="${a.device}" th:title="${a.userAgent}">Chrome on Windows</span></td>
+                        <td><span class="truncate" th:text="${a.details}" th:title="${a.details}">details</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${alerts.isEmpty()}">No events recorded.</div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

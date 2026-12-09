@@ -8,6 +8,12 @@ import jakarta.validation.constraints.Size;
 
 public class RegisterForm {
 
+    @Pattern(regexp = "INDIVIDUAL|COMPANY", message = "Choose Individual or Company.")
+    private String accountKind = "INDIVIDUAL";
+
+    @Size(max = 150, message = "Company name must be at most 150 characters.")
+    private String companyName;
+
     @NotBlank(message = "Full name is required.")
     @Size(max = 100, message = "Full name must be at most 100 characters.")
     private String fullName;
@@ -30,6 +36,10 @@ public class RegisterForm {
     @NotBlank(message = "Please confirm the password.")
     private String confirmPassword;
 
+    public String getAccountKind() { return accountKind; }
+    public void setAccountKind(String accountKind) { this.accountKind = accountKind; }
+    public String getCompanyName() { return companyName; }
+    public void setCompanyName(String companyName) { this.companyName = companyName; }
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
     public String getEmail() { return email; }

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Employees')}"></head>
+<body>
+<svg th:replace="~{fragments/layout :: sprite}"></svg>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('employees')}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/layout :: topbar('Employees', 'Create logins for your team. Each employee works only with his own data')}"></header>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="grid grid-2 mb-grid">
+            <div class="card">
+                <h2>Add an employee</h2>
+                <form th:action="@{/company/employees}" method="post" autocomplete="off">
+                    <div class="field"><label for="fullName">Full name</label><input type="text" id="fullName" name="fullName" maxlength="100" required></div>
+                    <div class="field"><label for="email">E-mail address (used to sign in)</label><input type="email" id="email" name="email" maxlength="150" required></div>
+                    <div class="field">
+                        <label for="department">Department</label>
+                        <input type="text" id="department" name="department" maxlength="100" list="departments" placeholder="Finance" required>
+                        <datalist id="departments"><option value="Finance"></option><option value="Sales"></option><option value="Human Resources"></option><option value="IT"></option><option value="Operations"></option><option value="Legal"></option></datalist>
+                    </div>
+                    <div class="field">
+                        <label for="temporaryPassword">Temporary password</label>
+                        <input type="password" id="temporaryPassword" name="temporaryPassword" maxlength="64" required>
+                        <div class="help">10-64 characters with upper-case, lower-case, a digit and a symbol. The employee should change it after the first sign-in.</div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Create employee login</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>What employees can do</h2>
+                <ul class="muted">
+                    <li>Upload and manage <strong>only their own</strong> files.</li>
+                    <li>Send a file to another company, but only after <strong>you</strong> confirm it.</li>
+                    <li>Receive files that you forward to them.</li>
+                    <li>They cannot see other employees' files, use the file catalog, share files directly or switch modes.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Employees of <span th:text="${company.name}">Company</span></h2>
+            <div class="table-wrap">
+                <table th:if="${!employees.isEmpty()}">
+                    <thead><tr><th>Name</th><th>Department</th><th>Created</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${employees}">
+                        <td><strong th:text="${e.fullName}">name</strong><div class="muted small" th:text="${e.email}">mail</div></td>
+                        <td><span class="badge badge-info" th:text="${e.department}">dept</span></td>
+                        <td class="nowrap small" th:text="${#temporals.format(e.createdAt, 'dd MMM yyyy')}">date</td>
+                        <td><span class="badge" th:classappend="${e.enabled} ? 'badge-ok' : 'badge-danger'" th:text="${e.enabled} ? 'Active' : 'Disabled'">Active</span></td>
+                        <td class="right">
+                            <form class="inline" th:action="@{/company/employees/{id}/status(id=${e.id})}" method="post" data-confirm="Change the status of this employee account?">
+                                <input type="hidden" name="enabled" th:value="${!e.enabled}">
+                                <button class="btn btn-sm" th:classappend="${e.enabled} ? 'btn-danger' : 'btn-ok'" type="submit" th:text="${e.enabled} ? 'Disable' : 'Enable'">Disable</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                <div class="empty" th:if="${employees.isEmpty()}">No employees yet.</div>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

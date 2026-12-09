@@ -27,36 +27,55 @@
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
     <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
     <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-verified" viewBox="0 0 24 24"><path d="M12 1.8l2.7 1.9 3.3-.1 1 3.1 2.7 1.9-1 3.1 1 3.1-2.7 1.9-1 3.1-3.3-.1L12 22.2l-2.7-1.9-3.3.1-1-3.1-2.7-1.9 1-3.1-1-3.1 2.7-1.9 1-3.1 3.3.1z"/><path d="M8 12.3l2.7 2.7 5.3-5.6"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
 </svg>
+
+<!-- Blue tick: use it next to a name with  <th:block th:replace="~{fragments/layout :: tick(${someUser})}"></th:block> -->
+<span th:fragment="tick(u)" class="tick" th:if="${u != null and u.verified}" th:title="${u.verifiedTitle}"><svg class="ico"><use href="#i-verified"/></svg></span>
 
 <aside class="sidebar" th:fragment="sidebar(active)">
     <a class="brand" th:href="@{/dashboard}"><img th:src="@{/img/logo.svg}" alt=""><span>Secure<b>Share</b></span></a>
     <nav class="nav-group">
         <div class="nav-group" sec:authorize="hasRole('DATA_OWNER')">
-            <div class="nav-section">Data Owner</div>
+            <div class="nav-section">Data Owner mode</div>
             <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/owner/dashboard}"><svg class="ico"><use href="#i-grid"/></svg>Dashboard</a>
             <a class="nav-link" th:classappend="${active == 'files'} ? 'active'" th:href="@{/owner/files}"><svg class="ico"><use href="#i-folder"/></svg>My Files</a>
-            <a class="nav-link" th:classappend="${active == 'requests'} ? 'active'" th:href="@{/owner/requests}"><svg class="ico"><use href="#i-inbox"/></svg>Access Requests</a>
+            <a class="nav-link" sec:authorize="!hasRole('COMPANY_EMPLOYEE')" th:classappend="${active == 'requests'} ? 'active'" th:href="@{/owner/requests}"><svg class="ico"><use href="#i-inbox"/></svg>Access Requests</a>
             <a class="nav-link" th:classappend="${active == 'devices'} ? 'active'" th:href="@{/owner/devices}"><svg class="ico"><use href="#i-cpu"/></svg>IoT Devices</a>
+            <a class="nav-link" sec:authorize="!hasRole('COMPANY_EMPLOYEE')" th:classappend="${active == 'blocked'} ? 'active'" th:href="@{/owner/blocked}"><svg class="ico"><use href="#i-ban"/></svg>Blocked Users</a>
         </div>
         <div class="nav-group" sec:authorize="hasRole('AUTHORIZED_USER')">
-            <div class="nav-section">Authorized User</div>
+            <div class="nav-section">Authorized User mode</div>
             <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/user/dashboard}"><svg class="ico"><use href="#i-grid"/></svg>Dashboard</a>
             <a class="nav-link" th:classappend="${active == 'catalog'} ? 'active'" th:href="@{/user/catalog}"><svg class="ico"><use href="#i-search"/></svg>File Catalog</a>
             <a class="nav-link" th:classappend="${active == 'shared'} ? 'active'" th:href="@{/user/shared}"><svg class="ico"><use href="#i-download"/></svg>Shared With Me</a>
+        </div>
+        <div class="nav-group" th:if="${navUser != null and navUser.companyMember}">
+            <div class="nav-section" th:text="${navUser.company.name}">Company</div>
+            <a class="nav-link" th:classappend="${active == 'company'} ? 'active'" th:href="@{/company}"><svg class="ico"><use href="#i-building"/></svg>Company Overview</a>
+            <a class="nav-link" th:if="${navUser.companyHead}" th:classappend="${active == 'employees'} ? 'active'" th:href="@{/company/employees}"><svg class="ico"><use href="#i-users"/></svg>Employees</a>
+            <a class="nav-link" th:classappend="${active == 'transfers'} ? 'active'" th:href="@{/company/transfers}"><svg class="ico"><use href="#i-send"/></svg>Transfers<span class="count" th:if="${transferAlerts != null and transferAlerts > 0}" th:text="${transferAlerts}">1</span></a>
         </div>
         <div class="nav-group" sec:authorize="hasRole('ADMIN')">
             <div class="nav-section">Administration</div>
             <a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/admin/dashboard}"><svg class="ico"><use href="#i-grid"/></svg>Dashboard</a>
             <a class="nav-link" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}"><svg class="ico"><use href="#i-users"/></svg>Users</a>
+            <a class="nav-link" th:classappend="${active == 'verification'} ? 'active'" th:href="@{/admin/verification}"><svg class="ico"><use href="#i-verified"/></svg>Verification<span class="count" th:if="${pendingVerifications != null and pendingVerifications > 0}" th:text="${pendingVerifications}">1</span></a>
             <a class="nav-link" th:classappend="${active == 'files'} ? 'active'" th:href="@{/admin/files}"><svg class="ico"><use href="#i-folder"/></svg>All Files</a>
             <a class="nav-link" th:classappend="${active == 'blockchain'} ? 'active'" th:href="@{/admin/blockchain}"><svg class="ico"><use href="#i-link"/></svg>Blockchain</a>
             <a class="nav-link" th:classappend="${active == 'benchmark'} ? 'active'" th:href="@{/admin/benchmark}"><svg class="ico"><use href="#i-zap"/></svg>Benchmark</a>
         </div>
         <div class="nav-section">Audit</div>
         <a class="nav-link" th:classappend="${active == 'ledger'} ? 'active'" th:href="@{/ledger}"><svg class="ico"><use href="#i-link"/></svg>Ledger Activity</a>
+        <a class="nav-link" th:classappend="${active == 'security'} ? 'active'" th:href="@{/security}"><svg class="ico"><use href="#i-alert"/></svg>Security Alerts</a>
         <div class="nav-section">Account</div>
         <a class="nav-link" th:classappend="${active == 'profile'} ? 'active'" th:href="@{/profile}"><svg class="ico"><use href="#i-user"/></svg>My Profile</a>
+        <a class="nav-link" sec:authorize="!hasRole('ADMIN') and !hasRole('COMPANY_EMPLOYEE')" th:classappend="${active == 'verification'} ? 'active'" th:href="@{/verification}"><svg class="ico"><use href="#i-verified"/></svg>Blue Tick</a>
         <a class="nav-link" th:classappend="${active == 'notifications'} ? 'active'" th:href="@{/notifications}"><svg class="ico"><use href="#i-bell"/></svg>Notifications<span class="count" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">2</span></a>
     </nav>
     <div class="nav-bottom">
@@ -72,10 +91,18 @@
         <div class="sub" th:text="${subtitle}">Subtitle</div>
     </div>
     <div class="user-chip">
+        <form class="inline" th:action="@{/switch-mode}" method="post" sec:authorize="hasRole('DATA_OWNER') and !hasRole('COMPANY_EMPLOYEE')">
+            <input type="hidden" name="target" value="user">
+            <button type="submit" class="btn btn-sm mode-switch" title="Switch this account to Authorized User mode"><svg class="ico"><use href="#i-swap"/></svg><span>Switch to Authorized User</span></button>
+        </form>
+        <form class="inline" th:action="@{/switch-mode}" method="post" sec:authorize="hasRole('AUTHORIZED_USER')">
+            <input type="hidden" name="target" value="owner">
+            <button type="submit" class="btn btn-sm mode-switch" title="Switch this account to Data Owner mode"><svg class="ico"><use href="#i-swap"/></svg><span>Switch to Data Owner</span></button>
+        </form>
         <button type="button" class="btn btn-icon" data-theme-toggle title="Toggle light / dark theme"><svg class="ico"><use href="#i-moon"/></svg></button>
         <a class="btn btn-icon bell" th:href="@{/notifications}" title="Notifications"><svg class="ico"><use href="#i-bell"/></svg><span class="bell-badge" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">1</span></a>
         <a class="avatar" th:href="@{/profile}" th:if="${navUser != null}" title="My profile"><span th:text="${navUser.fullName.substring(0, 1).toUpperCase()}">A</span><img class="avatar-img" th:src="@{/profile/photo/{id}(id=${navUser.id})}" alt=""></a>
-        <div class="who" th:if="${navUser != null}"><span th:text="${navUser.fullName}">Name</span><small th:text="${navUser.role.label}">Role</small></div>
+        <div class="who" th:if="${navUser != null}"><span><span th:text="${navUser.fullName}">Name</span><th:block th:replace="~{fragments/layout :: tick(${navUser})}"></th:block></span><small sec:authentication="principal.roleLabel">Role</small></div>
     </div>
 </header>
 

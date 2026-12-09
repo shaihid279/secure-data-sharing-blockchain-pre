@@ -1,9 +1,12 @@
 package com.securedata.sdshare.web;
 
+import com.securedata.sdshare.model.RequestStatus;
 import com.securedata.sdshare.model.User;
+import com.securedata.sdshare.model.VerificationRequest;
 import com.securedata.sdshare.security.AppUserDetails;
 import com.securedata.sdshare.service.ProfileService;
 import com.securedata.sdshare.service.UserService;
+import com.securedata.sdshare.service.VerificationService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,17 +25,22 @@ public class ProfileController {
 
     private final UserService users;
     private final ProfileService profile;
+    private final VerificationService verification;
 
-    public ProfileController(UserService users, ProfileService profile) {
+    public ProfileController(UserService users, ProfileService profile, VerificationService verification) {
         this.users = users;
         this.profile = profile;
+        this.verification = verification;
     }
 
     @GetMapping
     public String view(@AuthenticationPrincipal AppUserDetails principal, Model model) {
         User me = users.requireActive(principal.getId());
+        VerificationRequest latest = verification.latestFor(me);
         model.addAttribute("account", me);
         model.addAttribute("hasPhoto", profile.hasPhoto(me.getId()));
+        model.addAttribute("verificationStatus", latest == null ? "" : latest.getStatus().name());
+        model.addAttribute("verificationPending", latest != null && latest.getStatus() == RequestStatus.PENDING);
         return "profile";
     }
 

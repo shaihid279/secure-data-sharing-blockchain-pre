@@ -15,7 +15,7 @@ public class GlobalExceptionHandler {
     public String uploadTooLarge(Model model) {
         model.addAttribute("status", 413);
         model.addAttribute("error", "File too large");
-        model.addAttribute("message", "The selected file is larger than the 25 MB upload limit.");
+        model.addAttribute("message", "The selected file is larger than the 200 MB upload limit.");
         return "error";
     }
 }

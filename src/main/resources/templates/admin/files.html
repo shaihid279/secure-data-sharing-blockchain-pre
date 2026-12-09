@@ -16,7 +16,7 @@
                     <tr th:each="f : ${files}">
                         <td><strong th:text="${f.originalName}">file</strong></td>
                         <td th:text="${f.owner.email}">owner</td>
-                        <td><span class="badge badge-info" th:text="${f.category}">cat</span></td>
+                        <td><span class="badge badge-info" th:text="${f.categoryLabel}">cat</span></td>
                         <td class="nowrap" th:text="${@fmt.size(f.sizeBytes)}">size</td>
                         <td class="mono" th:text="${@fmt.shortHash(f.cipherSha256)}">hash</td>
                         <td class="nowrap small" th:text="${#temporals.format(f.uploadedAt, 'dd MMM yyyy, HH:mm')}">date</td>

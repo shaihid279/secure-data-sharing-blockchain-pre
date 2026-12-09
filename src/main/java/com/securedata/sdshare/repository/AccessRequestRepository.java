@@ -14,11 +14,15 @@ public interface AccessRequestRepository extends JpaRepository<AccessRequest, Lo
 
     List<AccessRequest> findByRequesterAndStatus(User requester, RequestStatus status);
 
+    List<AccessRequest> findByRequesterAndFileOwnerAndStatus(User requester, User owner, RequestStatus status);
+
     boolean existsByFileAndRequesterAndStatus(StoredFile file, User requester, RequestStatus status);
 
     long countByFileOwnerAndStatus(User owner, RequestStatus status);
 
     long countByRequesterAndStatus(User requester, RequestStatus status);
+
+    long countByRequesterAndFileOwnerAndStatusNot(User requester, User owner, RequestStatus status);
 
     void deleteByFile(StoredFile file);
 }

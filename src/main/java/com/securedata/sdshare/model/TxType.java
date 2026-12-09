@@ -13,7 +13,19 @@ public enum TxType {
     ACCESS_REVOKED("Access revoked"),
     REQUEST_REJECTED("Request rejected"),
     FILE_DOWNLOADED("File downloaded"),
-    ACCESS_DENIED("Access denied");
+    ACCESS_DENIED("Access denied"),
+    USER_BLOCKED("Requester blocked"),
+    USER_UNBLOCKED("Requester unblocked"),
+    VERIFICATION_REQUESTED("Verification requested"),
+    VERIFICATION_APPROVED("Verification approved"),
+    VERIFICATION_REJECTED("Verification rejected"),
+    COMPANY_CREATED("Company created"),
+    EMPLOYEE_ADDED("Employee added"),
+    TRANSFER_PROPOSED("Transfer proposed"),
+    TRANSFER_CONFIRMED("Transfer confirmed"),
+    TRANSFER_DELIVERED("Transfer delivered"),
+    TRANSFER_REJECTED("Transfer rejected"),
+    TRANSFER_REVOKED("Transfer revoked");
 
     private final String label;
 

@@ -1,5 +1,7 @@
 package com.securedata.sdshare.service;
 
+import com.securedata.sdshare.model.AlertType;
+import com.securedata.sdshare.model.Severity;
 import com.securedata.sdshare.model.User;
 import com.securedata.sdshare.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,14 +15,20 @@ import org.springframework.transaction.annotation.Transactional;
 public class LoginAttemptService {
 
     private final UserRepository users;
+    private final SecurityAlertService alerts;
+    private final NotificationService notifications;
     private final int maxAttempts;
+    private final int lockMinutes;
     private final long lockMillis;
 
-    public LoginAttemptService(UserRepository users,
+    public LoginAttemptService(UserRepository users, SecurityAlertService alerts, NotificationService notifications,
                                @Value("${app.security.max-failed-attempts:5}") int maxAttempts,
                                @Value("${app.security.lock-minutes:15}") int lockMinutes) {
         this.users = users;
+        this.alerts = alerts;
+        this.notifications = notifications;
         this.maxAttempts = maxAttempts;
+        this.lockMinutes = lockMinutes;
         this.lockMillis = lockMinutes * 60_000L;
     }
 
@@ -33,6 +41,12 @@ public class LoginAttemptService {
             if (attempts >= maxAttempts) {
                 user.setLockUntilMillis(System.currentTimeMillis() + lockMillis);
                 user.setFailedAttempts(0);
+                alerts.record(null, AlertType.ACCOUNT_LOCKED, Severity.CRITICAL, user.getEmail(), user.getId(),
+                        "Account locked for " + lockMinutes + " minutes after " + maxAttempts
+                                + " failed sign-in attempts");
+                notifications.notify(user, "Your account was locked for " + lockMinutes
+                                + " minutes after repeated failed sign-in attempts. Check Security Alerts for the source.",
+                        "/security");
             }
             users.save(user);
         });

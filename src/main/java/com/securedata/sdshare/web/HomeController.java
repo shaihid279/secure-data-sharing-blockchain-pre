@@ -41,6 +41,10 @@ public class HomeController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegisterForm form, BindingResult result,
                            RedirectAttributes redirect) {
+        boolean company = "COMPANY".equals(form.getAccountKind());
+        if (company && (form.getCompanyName() == null || form.getCompanyName().isBlank())) {
+            result.rejectValue("companyName", "required", "Company name is required for a company account.");
+        }
         if (!result.hasFieldErrors("password") && !result.hasFieldErrors("confirmPassword")
                 && !form.getPassword().equals(form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "mismatch", "Passwords do not match.");
@@ -49,13 +53,21 @@ public class HomeController {
             return "register";
         }
         try {
-            userService.register(form.getFullName(), form.getEmail(), form.getOrganization(),
-                    form.getPassword(), Role.valueOf(form.getRole()));
+            Role startMode = Role.valueOf(form.getRole());
+            if (company) {
+                userService.registerCompany(form.getFullName(), form.getEmail(), form.getCompanyName(),
+                        form.getPassword(), startMode);
+            } else {
+                userService.register(form.getFullName(), form.getEmail(), form.getOrganization(),
+                        form.getPassword(), startMode);
+            }
         } catch (IllegalArgumentException e) {
-            result.rejectValue("email", "duplicate", e.getMessage());
+            result.rejectValue(company && e.getMessage().contains("ompany") ? "companyName" : "email", "invalid", e.getMessage());
             return "register";
         }
-        redirect.addFlashAttribute("flashSuccess", "Account created. A PRE key pair was generated for you. Please sign in.");
+        redirect.addFlashAttribute("flashSuccess", company
+                ? "Company account created. You are the company head and can add employees after you sign in."
+                : "Account created. A PRE key pair was generated for you. Please sign in.");
         return "redirect:/login";
     }
 

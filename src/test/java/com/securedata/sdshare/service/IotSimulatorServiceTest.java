@@ -19,7 +19,7 @@ class IotSimulatorServiceTest {
         assertEquals(51, lines.length);
         assertTrue(lines[0].startsWith("device_id,timestamp,temperature_c"));
         assertTrue(file.name().endsWith(".csv"));
-        assertEquals("IoT Sensor Data", file.category());
+        assertEquals("TEMPERATURE", file.category());
     }
 
     @Test
