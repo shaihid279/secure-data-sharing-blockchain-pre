@@ -64,7 +64,9 @@ code, .mono { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; 
 .sidebar {
     position: sticky; top: 0; height: 100vh; padding: 28px 20px;
     display: flex; flex-direction: column; gap: 8px;
+    overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
 }
+.sidebar > * { flex-shrink: 0; }
 .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; color: var(--text); font-size: 1.25rem; }
 .brand:hover { text-decoration: none; }
 .brand img { width: 38px; height: 38px; }
@@ -242,7 +244,7 @@ td:last-child { border-radius: 0 14px 14px 0; }
 }
 @media (max-width: 900px) {
     .app { grid-template-columns: 1fr; }
-    .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 16px; }
+    .sidebar { position: static; height: auto; overflow: visible; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 16px; }
     .brand { margin: 0 12px 0 0; }
     .sidebar nav, .sidebar .nav-group { display: contents; }
     .nav-section { display: none; }
@@ -385,3 +387,19 @@ pre.code { margin: 0 0 12px; padding: 14px 16px; border-radius: 14px; box-shadow
 .mt-sm { margin-top: 8px; }
 @media (max-width: 900px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .flow { grid-template-columns: 1fr; } }
+
+/* ---------- Dashboard value unit, colourful charts, live device panel ---------- */
+.stat .value .unit { font-size: .95rem; font-weight: 600; color: var(--muted); margin-left: 4px; }
+
+.chart-line-seg { fill: none; stroke-width: 3; stroke-linecap: round; }
+.l0 { stroke: var(--c0); } .l1 { stroke: var(--c1); } .l2 { stroke: var(--c2); }
+.l3 { stroke: var(--c3); } .l4 { stroke: var(--c4); } .l5 { stroke: var(--c5); }
+.chart-dot.d0 { stroke: var(--c0); } .chart-dot.d1 { stroke: var(--c1); } .chart-dot.d2 { stroke: var(--c2); }
+.chart-dot.d3 { stroke: var(--c3); } .chart-dot.d4 { stroke: var(--c4); } .chart-dot.d5 { stroke: var(--c5); }
+.chart-area-g { opacity: .3; }
+.gs0 { stop-color: var(--c0); } .gs1 { stop-color: var(--c1); } .gs2 { stop-color: var(--c2); }
+.gs3 { stop-color: var(--c3); } .gs4 { stop-color: var(--c4); } .gs5 { stop-color: var(--c5); }
+
+.live-value { font-size: 2rem; font-weight: 700; margin: 6px 0 14px; }
+.live-value small { font-size: .9rem; color: var(--muted); font-weight: 600; margin-left: 6px; }
+.live-log { max-height: 260px; overflow-y: auto; }

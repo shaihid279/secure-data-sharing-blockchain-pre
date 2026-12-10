@@ -38,6 +38,46 @@
             </div>
         </div>
 
+        <div class="card mb-grid" id="livePanel" th:attr="data-endpoint=@{/owner/devices},data-batch=${batchSize}">
+            <div class="card-title">
+                <h2>Connect a real device</h2>
+                <span class="chain-banner"><span class="dot dot-bad" id="liveDot"></span><strong id="liveStatus">Not connected</strong></span>
+            </div>
+            <p class="muted small">Pick one of your registered devices, press connect and choose the physical device from the list your browser shows (it has a search box). Every reading it sends is encrypted for you automatically. Works in Chrome or Edge on a computer, on localhost or HTTPS.</p>
+            <form id="liveForm" class="hidden" th:action="@{/owner/devices}" method="post"></form>
+            <div class="grid grid-2">
+                <div>
+                    <div class="field">
+                        <label for="liveDevice">Registered device that receives the data</label>
+                        <select id="liveDevice" th:disabled="${devices.isEmpty()}">
+                            <option th:each="d : ${devices}" th:value="${d.id}" th:text="${d.name} + ' (DEV-' + ${d.id} + ')'">Device</option>
+                        </select>
+                        <div class="help" th:if="${devices.isEmpty()}">Register a device above first.</div>
+                    </div>
+                    <div class="field">
+                        <label for="liveBaud">USB baud rate (only for USB)</label>
+                        <select id="liveBaud"><option value="9600">9600</option><option value="115200" selected>115200</option></select>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="btn btn-primary" id="liveBle" th:disabled="${devices.isEmpty()}"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg>Connect device (Bluetooth)</button>
+                        <button type="button" class="btn" id="liveUsb" th:disabled="${devices.isEmpty()}">Connect with USB</button>
+                        <button type="button" class="btn btn-danger hidden" id="liveStop">Disconnect</button>
+                    </div>
+                    <div class="help" id="liveHelp"></div>
+                </div>
+                <div>
+                    <div class="muted small">Latest reading</div>
+                    <div class="live-value"><span id="liveValue">--</span><small id="liveUnit"></small></div>
+                    <div class="table-wrap live-log">
+                        <table>
+                            <thead><tr><th>Time</th><th>Value</th><th>Result</th></tr></thead>
+                            <tbody id="liveLog"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card">
             <h2>My devices</h2>
             <div class="table-wrap">
@@ -66,5 +106,6 @@
     </main>
 </div>
 <script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/device-connect.js}"></script>
 </body>
 </html>

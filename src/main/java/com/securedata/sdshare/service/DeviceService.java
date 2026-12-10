@@ -90,6 +90,18 @@ public class DeviceService {
                     "A request to the device API used an invalid API key");
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid device key.");
         }
+        return addReading(device, value, unit);
+    }
+
+    /**
+     * A reading that the signed-in owner forwards from a device connected to his own browser (Bluetooth or USB).
+     * The caller must already have checked that the device belongs to the owner.
+     */
+    public int ingestLive(Device device, Double value, String unit) {
+        return addReading(device, value, unit);
+    }
+
+    private int addReading(Device device, Double value, String unit) {
         if (value == null || !Double.isFinite(value)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The reading must be a finite number.");
         }
@@ -172,4 +184,4 @@ public class DeviceService {
         buffers.remove(device.getId());
         devices.delete(device);
     }
-} 
+}

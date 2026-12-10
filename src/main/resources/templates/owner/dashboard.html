@@ -11,8 +11,11 @@
 
         <div class="grid grid-4 mb-grid">
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-folder"/></svg></div><div><div class="value" th:text="${fileCount}">0</div><div class="label">Encrypted files</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-users"/></svg></div><div><div class="value" th:text="${activeShares}">0</div><div class="label">Active shares</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-inbox"/></svg></div><div><div class="value" th:text="${pendingCount}">0</div><div class="label">Pending requests</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-lock"/></svg></div><div><div class="value" th:text="${@fmt.size(storageBytes)}">0 B</div><div class="label">Plaintext protected</div></div></div>
         </div>
 

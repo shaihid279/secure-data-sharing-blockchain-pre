@@ -46,7 +46,7 @@
                         <td class="right nowrap">
                             <div class="actions">
                                 <a class="btn btn-sm btn-primary" th:if="${i.status() == 'GRANTED' and i.file().streamable}" th:href="@{/files/{id}/view(id=${i.file().id})}">Play</a>
-                                <a class="btn btn-sm" th:if="${i.status() == 'GRANTED'}" th:href="@{/files/{id}/download(id=${i.file().id})}">Download</a>
+                                <a class="btn btn-sm" th:if="${i.status() == 'GRANTED'}" th:href="@{/files/{id}/download(id=${i.file().id})}">Decrypt &amp; Download</a>
                                 <form class="inline" th:if="${i.status() == 'NONE'}" th:action="@{/user/files/{id}/request(id=${i.file().id})}" method="post"><button class="btn btn-sm" type="submit">Request access</button></form>
                             </div>
                         </td>

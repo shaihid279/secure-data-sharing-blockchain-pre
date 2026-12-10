@@ -41,12 +41,27 @@
             </div>
 
             <div class="card">
-                <h2>Account details</h2>
-                <form th:action="@{/profile/details}" method="post">
+                <div class="card-title">
+                    <h2>Account details</h2>
+                    <button type="button" class="btn btn-sm btn-primary" id="editProfileBtn" data-edit-toggle="profileView,profileEdit,editProfileBtn">Edit profile</button>
+                </div>
+                <dl class="kv" id="profileView">
+                    <dt>Full name</dt><dd th:text="${account.fullName}">Name</dd>
+                    <dt>E-mail address</dt><dd th:text="${account.email}">mail</dd>
+                    <dt th:if="${account.companyMember}">Company</dt><dd th:if="${account.companyMember}" th:text="${account.company.name}">Company</dd>
+                    <dt th:if="${account.companyMember}">Department</dt><dd th:if="${account.companyMember}" th:text="${account.department}">Department</dd>
+                    <dt th:if="${!account.companyMember}">Organization</dt><dd th:if="${!account.companyMember}" th:text="${account.organization != null} ? ${account.organization} : '-'">Organization</dd>
+                </dl>
+                <form id="profileEdit" class="hidden" th:action="@{/profile/details}" method="post">
                     <div class="field"><label for="fullName">Full name</label><input type="text" id="fullName" name="fullName" th:value="${account.fullName}" maxlength="100" required></div>
-                    <div class="field"><label for="organization">Organization</label><input type="text" id="organization" name="organization" th:value="${account.organization}" maxlength="120"></div>
-                    <div class="field"><label>E-mail address</label><input type="text" th:value="${account.email}" disabled></div>
-                    <button class="btn btn-primary" type="submit">Save changes</button>
+                    <div class="field" th:if="${!account.companyMember}"><label for="organization">Organization</label><input type="text" id="organization" name="organization" th:value="${account.organization}" maxlength="120"></div>
+                    <div class="field" th:if="${account.companyMember}"><label for="companyName">Company</label><input type="text" id="companyName" th:value="${account.company.name}" disabled></div>
+                    <div class="field" th:if="${account.companyMember}"><label for="department">Department</label><input type="text" id="department" name="department" th:value="${account.department}" maxlength="100" required></div>
+                    <div class="field"><label for="emailShown">E-mail address</label><input type="text" id="emailShown" th:value="${account.email}" disabled><div class="help">The e-mail address is your sign-in name and is recorded on the ledger, so it cannot be changed.</div></div>
+                    <div class="actions">
+                        <button class="btn btn-primary" type="submit">Save changes</button>
+                        <button class="btn" type="button" data-edit-toggle="profileView,profileEdit,editProfileBtn">Cancel</button>
+                    </div>
                 </form>
             </div>
         </div>

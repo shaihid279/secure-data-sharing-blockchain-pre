@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.HashMap;
@@ -58,6 +59,21 @@ public class DeviceController {
             redirect.addFlashAttribute("flashError", e.getMessage());
         }
         return "redirect:/owner/devices";
+    }
+
+    /** Receives one reading from a device that is connected to the owner's browser (Bluetooth or USB). */
+    @PostMapping("/{id}/live")
+    @ResponseBody
+    public Map<String, Object> live(@AuthenticationPrincipal AppUserDetails principal, @PathVariable Long id,
+                                    @RequestParam double value, @RequestParam(required = false) String unit) {
+        User me = users.requireActive(principal.getId());
+        Device device = devices.getOwned(id, me);
+        int buffered = devices.ingestLive(device, value, unit);
+        return Map.<String, Object>of(
+                "status", buffered == 0 ? "stored-encrypted" : "buffered",
+                "buffered", buffered,
+                "batchSize", DeviceService.BATCH_SIZE,
+                "readings", device.getReadingsCount());
     }
 
     @PostMapping("/{id}/flush")

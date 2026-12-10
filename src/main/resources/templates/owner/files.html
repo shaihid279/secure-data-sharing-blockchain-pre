@@ -78,7 +78,7 @@
                         <td class="right nowrap"><div class="actions">
                             <a class="btn btn-sm" th:href="@{/owner/files/{id}(id=${f.id})}">Manage</a>
                             <a class="btn btn-sm btn-primary" th:if="${f.streamable}" th:href="@{/files/{id}/view(id=${f.id})}">Play</a>
-                            <a class="btn btn-sm" th:href="@{/files/{id}/download(id=${f.id})}">Download</a>
+                            <a class="btn btn-sm" th:href="@{/files/{id}/download(id=${f.id})}">Decrypt &amp; Download</a>
                             <form class="inline" th:action="@{/owner/files/{id}/delete(id=${f.id})}" method="post" data-confirm="Delete this file permanently? The encrypted copy and all re-encryption keys will be removed."><button class="btn btn-sm btn-danger btn-icon" type="submit" title="Delete file"><svg class="ico"><use href="#i-trash"/></svg></button></form></div></td>
                     </tr>
                     </tbody>

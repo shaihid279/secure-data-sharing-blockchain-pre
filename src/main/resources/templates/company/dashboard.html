@@ -11,14 +11,19 @@
 
         <div class="grid grid-4 mb-grid" th:if="${isHead}">
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-users"/></svg></div><div><div class="value" th:text="${employees.size()}">0</div><div class="label">Employees</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-inbox"/></svg></div><div><div class="value" th:text="${awaiting}">0</div><div class="label">Waiting for my confirmation</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-download"/></svg></div><div><div class="value" th:text="${incoming}">0</div><div class="label">Incoming from other companies</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-building"/></svg></div><div><div class="value" th:text="${#temporals.format(company.createdAt, 'MMM yyyy')}">Oct 2026</div><div class="label">Company since</div></div></div>
         </div>
 
         <div class="grid grid-3 mb-grid" th:if="${!isHead}">
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-building"/></svg></div><div><div class="value" th:text="${me.department}">Finance</div><div class="label">My department</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-user"/></svg></div><div><div class="value"><span th:text="${head.fullName}">Head</span><th:block th:replace="~{fragments/layout :: tick(${head})}"></th:block></div><div class="label">My company head</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-send"/></svg></div><div><div class="value" th:text="${myOpen}">0</div><div class="label">My open transfers</div></div></div>
         </div>
 

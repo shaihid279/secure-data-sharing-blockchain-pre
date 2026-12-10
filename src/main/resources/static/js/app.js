@@ -31,6 +31,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // Show / hide blocks, for example the "Edit profile" form
+    document.querySelectorAll('[data-edit-toggle]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            button.getAttribute('data-edit-toggle').split(',').forEach(function (id) {
+                var block = document.getElementById(id.trim());
+                if (block) { block.classList.toggle('hidden'); }
+            });
+        });
+    });
+
     // Confirmation dialog for sensitive actions
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {

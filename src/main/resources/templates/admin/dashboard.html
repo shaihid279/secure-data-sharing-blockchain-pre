@@ -17,8 +17,11 @@
 
         <div class="grid grid-4 mb-grid">
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-users"/></svg></div><div><div class="value" th:text="${ownerCount}">0</div><div class="label">Data Owners</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-users"/></svg></div><div><div class="value" th:text="${userCount}">0</div><div class="label">Authorized Users</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-folder"/></svg></div><div><div class="value" th:text="${fileCount}">0</div><div class="label">Encrypted files (<span th:text="${@fmt.size(storageBytes)}">0 B</span>)</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-link"/></svg></div><div><div class="value" th:text="${blockCount}">0</div><div class="label">Blocks &middot; <span th:text="${activeGrants}">0</span> active grants</div></div></div>
         </div>
 

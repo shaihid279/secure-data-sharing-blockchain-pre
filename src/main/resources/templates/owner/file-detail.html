@@ -22,7 +22,7 @@
                 </dl>
                 <div class="actions mt">
                     <a class="btn btn-primary btn-sm" th:if="${file.streamable}" th:href="@{/files/{id}/view(id=${file.id})}">Play / preview</a>
-                    <a class="btn btn-sm" th:href="@{/files/{id}/download(id=${file.id})}">Download &amp; decrypt</a>
+                    <a class="btn btn-sm" th:href="@{/files/{id}/download(id=${file.id})}">Decrypt &amp; Download</a>
                     <a class="btn btn-sm" th:href="@{/owner/files}">Back</a>
                     <form class="inline" th:action="@{/owner/files/{id}/delete(id=${file.id})}" method="post" data-confirm="Delete this file permanently? The encrypted copy and all re-encryption keys will be removed."><button class="btn btn-sm btn-danger" type="submit">Delete file</button></form>
                 </div>
@@ -57,7 +57,7 @@
                     <thead><tr><th>Recipient</th><th>Status</th><th>Issued</th><th>Expires</th><th></th></tr></thead>
                     <tbody>
                     <tr th:each="g : ${grants}">
-                        <td><strong th:text="${u.fullName}">name</strong><th:block th:replace="~{fragments/layout :: tick(${u})}"></th:block><div class="muted small" th:text="${u.email}">mail</div></td>
+                        <td><strong th:text="${g.recipient.fullName}">name</strong><th:block th:replace="~{fragments/layout :: tick(${g.recipient})}"></th:block><div class="muted small" th:text="${g.recipient.email}">mail</div></td>
                         <td><span class="badge" th:classappend="${g.active} ? 'badge-ok' : 'badge-danger'" th:text="${g.active} ? 'Active' : 'Revoked'">Active</span></td>
                         <td class="nowrap small" th:text="${#temporals.format(g.createdAt, 'dd MMM yyyy, HH:mm')}">date</td>
                         <td class="nowrap small" th:text="${g.expiresAt != null} ? ${#temporals.format(g.expiresAt, 'dd MMM yyyy, HH:mm')} : 'Never'">Never</td>

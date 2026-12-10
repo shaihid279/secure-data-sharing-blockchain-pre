@@ -17,6 +17,21 @@
         return node;
     }
 
+    var gradientCounter = 0;
+
+    /** Adds a gradient to the svg that runs through the palette colours. Returns its id. */
+    function addGradient(svg, attrs, stops) {
+        gradientCounter += 1;
+        var id = 'chartGradient' + gradientCounter;
+        var defs = svgEl('defs', {}, svg);
+        attrs.id = id;
+        var gradient = svgEl('linearGradient', attrs, defs);
+        for (var i = 0; i < stops; i++) {
+            svgEl('stop', { offset: (stops > 1 ? (i * 100 / (stops - 1)) : 0) + '%', 'class': 'gs' + (i % PALETTE) }, gradient);
+        }
+        return id;
+    }
+
     function shorten(label, max) {
         return label.length > max ? label.slice(0, max - 1) + '\u2026' : label;
     }
@@ -122,10 +137,14 @@
         var baseY = box.top + box.height;
         var area = 'M' + points[0].x + ' ' + baseY + ' ' + points.map(function (p) { return 'L' + p.x + ' ' + p.y; }).join(' ')
             + ' L' + points[n - 1].x + ' ' + baseY + ' Z';
-        svgEl('path', { d: area, 'class': 'chart-area' }, svg);
-        svgEl('polyline', { points: points.map(function (p) { return p.x + ',' + p.y; }).join(' '), 'class': 'chart-line' }, svg);
+        var areaGradient = addGradient(svg, { x1: '0', y1: '0', x2: '1', y2: '0' }, Math.max(n, 2));
+        svgEl('path', { d: area, fill: 'url(#' + areaGradient + ')', 'class': 'chart-area-g' }, svg);
+        for (var s = 0; s < n - 1; s++) {
+            svgEl('line', { x1: points[s].x, y1: points[s].y, x2: points[s + 1].x, y2: points[s + 1].y,
+                'class': 'chart-line-seg l' + (s % PALETTE) }, svg);
+        }
         points.forEach(function (p, i) {
-            svgEl('circle', { cx: p.x, cy: p.y, r: 4.5, 'class': 'chart-dot' }, svg);
+            svgEl('circle', { cx: p.x, cy: p.y, r: 4.5, 'class': 'chart-dot d' + (i % PALETTE) }, svg);
             if (p.v > 0) { addText(svg, p.x, p.y - 10, format(p.v, cfg.decimals), 'chart-value'); }
             addText(svg, p.x, H - 16, shorten(cfg.labels[i], 8), 'chart-text');
         });
@@ -138,12 +157,16 @@
         var svg = svgEl('svg', { viewBox: '0 0 ' + size + ' ' + size, role: 'img', 'aria-label': cfg.title, 'class': 'donut' }, host);
         svgEl('circle', { cx: c, cy: c, r: r, 'class': 'chart-ring' }, svg);
         var offset = 0;
+        var used = values.filter(function (v) { return v > 0; }).length;
+        var ringGradient = used === 1 ? addGradient(svg, { x1: '0', y1: '0', x2: '1', y2: '1' }, PALETTE) : null;
         values.forEach(function (v, i) {
             if (v <= 0) { return; }
             var len = circumference * v / total;
-            svgEl('circle', { cx: c, cy: c, r: r, 'class': 'chart-seg st' + (i % PALETTE),
+            var attrs = { cx: c, cy: c, r: r, 'class': 'chart-seg' + (ringGradient ? '' : ' st' + (i % PALETTE)),
                 'stroke-dasharray': len + ' ' + (circumference - len), 'stroke-dashoffset': -offset,
-                transform: 'rotate(-90 ' + c + ' ' + c + ')' }, svg);
+                transform: 'rotate(-90 ' + c + ' ' + c + ')' };
+            if (ringGradient) { attrs.stroke = 'url(#' + ringGradient + ')'; }
+            svgEl('circle', attrs, svg);
             offset += len;
         });
         addText(svg, c, c + 4, format(total, 0), 'chart-center');

@@ -11,7 +11,9 @@
 
         <div class="grid grid-3 mb-grid">
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-alert"/></svg></div><div><div class="value" th:text="${warnings}">0</div><div class="label">Warnings in the last 24 hours</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-shield"/></svg></div><div><div class="value" th:text="${criticals}">0</div><div class="label">Critical events in the last 24 hours</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-link"/></svg></div><div><div class="value" th:text="${alerts.size()}">0</div><div class="label" th:text="${admin} ? 'Events shown (all users)' : 'Events shown (your account and data)'">Events shown</div></div></div>
         </div>
 

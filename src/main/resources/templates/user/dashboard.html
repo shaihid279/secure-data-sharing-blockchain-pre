@@ -10,7 +10,9 @@
         <div th:replace="~{fragments/layout :: flash}"></div>
         <div class="grid grid-3 mb-grid">
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-search"/></svg></div><div><div class="value" th:text="${availableCount}">0</div><div class="label">Files in catalog</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-download"/></svg></div><div><div class="value" th:text="${grantedCount}">0</div><div class="label">Shared with me</div></div></div>
+            <span hidden></span>
             <div class="card stat"><div class="badge-ico"><svg class="ico"><use href="#i-inbox"/></svg></div><div><div class="value" th:text="${pendingCount}">0</div><div class="label">Pending requests</div></div></div>
         </div>
         <div class="card mb-grid">

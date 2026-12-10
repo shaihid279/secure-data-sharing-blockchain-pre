@@ -46,17 +46,30 @@ public class ProfileService {
         this.avatarDir = Paths.get(storageDir).toAbsolutePath().normalize().resolve("avatars");
     }
 
-    public void updateDetails(User user, String fullName, String organization) {
+    /**
+     * Updates everything an account holder may change except the e-mail address (it is the login and is written
+     * to the ledger). Members of a company keep the company name and change their department instead of the
+     * organization; everybody else changes the organization.
+     */
+    public void updateDetails(User user, String fullName, String organization, String department) {
         String name = fullName == null ? "" : fullName.trim();
         if (name.isEmpty() || name.length() > 100) {
             throw new IllegalArgumentException("Full name is required and must be at most 100 characters.");
         }
-        String org = organization == null ? "" : organization.trim();
-        if (org.length() > 120) {
-            throw new IllegalArgumentException("Organization must be at most 120 characters.");
+        if (user.isCompanyMember()) {
+            String dept = department == null ? "" : department.trim();
+            if (dept.isEmpty() || dept.length() > 100) {
+                throw new IllegalArgumentException("Department is required and must be at most 100 characters.");
+            }
+            user.setDepartment(dept);
+        } else {
+            String org = organization == null ? "" : organization.trim();
+            if (org.length() > 120) {
+                throw new IllegalArgumentException("Organization must be at most 120 characters.");
+            }
+            user.setOrganization(org.isEmpty() ? null : org);
         }
         user.setFullName(name);
-        user.setOrganization(org.isEmpty() ? null : org);
         users.save(user);
     }
 

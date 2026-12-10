@@ -46,10 +46,11 @@ public class ProfileController {
 
     @PostMapping("/details")
     public String details(@AuthenticationPrincipal AppUserDetails principal, @RequestParam String fullName,
-                          @RequestParam(required = false) String organization, RedirectAttributes redirect) {
+                          @RequestParam(required = false) String organization,
+                          @RequestParam(required = false) String department, RedirectAttributes redirect) {
         User me = users.requireActive(principal.getId());
         try {
-            profile.updateDetails(me, fullName, organization);
+            profile.updateDetails(me, fullName, organization, department);
             redirect.addFlashAttribute("flashSuccess", "Your profile was updated.");
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("flashError", e.getMessage());

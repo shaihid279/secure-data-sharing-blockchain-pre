@@ -42,7 +42,7 @@
                     <div class="muted small" th:text="${@fmt.size(d.sizeBytes)}">size</div>
                     <img class="doc-preview" th:if="${d.image}" th:src="@{/admin/verification/documents/{id}(id=${d.id},inline=true)}" th:alt="${d.originalName}">
                 </div>
-                <a class="btn btn-sm" th:href="@{/admin/verification/documents/{id}(id=${d.id})}">Download &amp; decrypt</a>
+                <a class="btn btn-sm" th:href="@{/admin/verification/documents/{id}(id=${d.id})}">Decrypt &amp; Download</a>
             </div>
         </div>
 

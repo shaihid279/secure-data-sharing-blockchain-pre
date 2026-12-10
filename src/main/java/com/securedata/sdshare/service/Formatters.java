@@ -13,7 +13,8 @@ import java.util.Locale;
 public class Formatters {
 
     private static final DateTimeFormatter TIME =
-            DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm:ss", Locale.ENGLISH).withZone(ZoneId.systemDefault());
+            DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm:ss", Locale.ENGLISH)
+                    .withZone(ZoneId.systemDefault());
 
     public String time(long epochMillis) {
         return TIME.format(Instant.ofEpochMilli(epochMillis));
@@ -34,6 +35,18 @@ public class Formatters {
     public String fingerprint(String hex) {
         String h = HashUtil.sha256Hex(hex).substring(0, 16).toUpperCase(Locale.ROOT);
         return h.replaceAll("(.{4})(?=.)", "$1 ");
+    }
+
+    /** The number part of {@link #size(long)}, for example "13.7". */
+    public String sizeNumber(long bytes) {
+        String text = size(bytes);
+        return text.substring(0, text.lastIndexOf(' '));
+    }
+
+    /** The unit part of {@link #size(long)}, for example "KB". */
+    public String sizeUnit(long bytes) {
+        String text = size(bytes);
+        return text.substring(text.lastIndexOf(' ') + 1);
     }
 
     public String shortHash(String hash) {
